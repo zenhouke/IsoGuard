@@ -1,0 +1,26 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle for the icon -->
+  <circle cx="30" cy="30" r="25" fill="#1890ff" opacity="0.1"/>
+  
+  <!-- Shield outline representing security -->
+  <path d="M30 8 L42 15 L42 32 C42 40 36 45 30 48 C24 45 18 40 18 32 L18 15 Z" 
+        fill="none" stroke="#1890ff" stroke-width="2"/>
+  
+  <!-- Network nodes inside shield -->
+  <circle cx="26" cy="22" r="2" fill="#1890ff"/>
+  <circle cx="34" cy="22" r="2" fill="#1890ff"/>
+  <circle cx="30" cy="30" r="2" fill="#1890ff"/>
+  <circle cx="26" cy="38" r="2" fill="#1890ff"/>
+  <circle cx="34" cy="38" r="2" fill="#1890ff"/>
+  
+  <!-- Connection lines -->
+  <line x1="26" y1="22" x2="30" y2="30" stroke="#1890ff" stroke-width="1.5"/>
+  <line x1="34" y1="22" x2="30" y2="30" stroke="#1890ff" stroke-width="1.5"/>
+  <line x1="30" y1="30" x2="26" y2="38" stroke="#1890ff" stroke-width="1.5"/>
+  <line x1="30" y1="30" x2="34" y2="38" stroke="#1890ff" stroke-width="1.5"/>
+  
+  <!-- Title text -->
+  <text x="70" y="25" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#262626">
+    WireGuard
+  </text>
+</svg>

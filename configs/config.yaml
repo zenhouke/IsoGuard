@@ -1,0 +1,33 @@
+# WireGuard Manager 配置文件
+
+# 服务器配置
+server:
+  port: 8080
+  mode: development  # development, production
+
+# 数据库配置
+database:
+  host: localhost
+  port: 5433
+  user: postgres
+  password: 123456
+  dbname: wg-manager
+  sslmode: disable
+
+# Redis配置
+redis:
+  host: localhost
+  port: 6379
+  password: "123456"
+  db: 0
+
+# JWT配置
+jwt:
+  secret: "your-super-secret-jwt-key-change-this-in-production"
+  access_token_ttl: 3600    # 1小时
+  refresh_token_ttl: 604800 # 7天
+
+# 日志配置
+log:
+  level: info  # debug, info, warn, error
+  format: json # json, text
