@@ -111,7 +111,6 @@ func (rm *routeManager) Start(ctx context.Context) error {
 	// 配置IP转发
 	if rm.options.EnableIPv4Forward {
 		if err := rm.forwardManager.EnableIPv4Forward(); err != nil {
-			rm.logger.Error("Failed to enable IPv4 forwarding", zap.Error(err))
 			return fmt.Errorf("failed to enable IPv4 forwarding: %w", err)
 		}
 		rm.logger.Info("IPv4 forwarding enabled")
@@ -119,7 +118,6 @@ func (rm *routeManager) Start(ctx context.Context) error {
 
 	if rm.options.EnableIPv6Forward {
 		if err := rm.forwardManager.EnableIPv6Forward(); err != nil {
-			rm.logger.Error("Failed to enable IPv6 forwarding", zap.Error(err))
 			return fmt.Errorf("failed to enable IPv6 forwarding: %w", err)
 		}
 		rm.logger.Info("IPv6 forwarding enabled")
@@ -127,12 +125,10 @@ func (rm *routeManager) Start(ctx context.Context) error {
 
 	// 发现现有的路由和规则
 	if err := rm.discoverExistingRoutes(ctx); err != nil {
-		rm.logger.Error("Failed to discover existing routes", zap.Error(err))
 		return fmt.Errorf("failed to discover existing routes: %w", err)
 	}
 
 	if err := rm.discoverExistingRules(ctx); err != nil {
-		rm.logger.Error("Failed to discover existing rules", zap.Error(err))
 		return fmt.Errorf("failed to discover existing rules: %w", err)
 	}
 
@@ -181,7 +177,6 @@ func (rm *routeManager) Shutdown(ctx context.Context) error {
 	if err := rm.Stop(ctx); err != nil {
 		// 如果管理器没有运行，这是正常情况，不记录错误
 		if !strings.Contains(err.Error(), "not running") {
-			rm.logger.Error("Failed to stop route manager during shutdown", zap.Error(err))
 		} else {
 			rm.logger.Debug("Route manager was already stopped")
 		}

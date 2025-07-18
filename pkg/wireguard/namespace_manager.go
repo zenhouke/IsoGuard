@@ -1,10 +1,13 @@
 package wireguard
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/vishvananda/netns"
 	"go.uber.org/zap"
@@ -53,7 +56,7 @@ func NewNamespaceManager(logger *zap.Logger) NamespaceManager {
 	}
 }
 
-// CreateNamespace 创建网络命名空间
+// CreateNamespace 创建网络命名空间（不切换当前进程的命名空间）
 func (nm *namespaceManager) CreateNamespace(name string) error {
 	nm.mu.Lock()
 	defer nm.mu.Unlock()
@@ -63,12 +66,22 @@ func (nm *namespaceManager) CreateNamespace(name string) error {
 		return fmt.Errorf("namespace %s already exists", name)
 	}
 
-	nm.logger.Info("Creating network namespace", zap.String("name", name))
+	nm.logger.Info("Creating network namespace (safe mode - no process ns switching)", zap.String("name", name))
 
-	// 创建新的网络命名空间
-	newNs, err := netns.NewNamed(name)
+	// 使用子进程创建命名空间，避免切换当前进程的命名空间
+	if err := nm.createNamespaceViaSubprocess(name); err != nil {
+		return fmt.Errorf("failed to create namespace %s via subprocess: %w", name, err)
+	}
+
+	// 等待命名空间文件创建完成
+	time.Sleep(100 * time.Millisecond)
+
+	// 使用第三方库获取命名空间句柄（不会切换命名空间）
+	newNs, err := netns.GetFromName(name)
 	if err != nil {
-		return fmt.Errorf("failed to create namespace %s: %w", name, err)
+		// 如果获取失败，尝试清理
+		nm.cleanupFailedNamespace(name)
+		return fmt.Errorf("failed to get namespace handle for %s: %w", name, err)
 	}
 
 	// 缓存命名空间句柄
@@ -76,6 +89,36 @@ func (nm *namespaceManager) CreateNamespace(name string) error {
 
 	nm.logger.Info("Network namespace created successfully", zap.String("name", name))
 	return nil
+}
+
+// createNamespaceViaSubprocess 通过子进程创建命名空间
+func (nm *namespaceManager) createNamespaceViaSubprocess(name string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	// 使用ip命令创建命名空间
+	cmd := exec.CommandContext(ctx, "ip", "netns", "add", name)
+
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("failed to create namespace %s: %w, output: %s", name, err, string(output))
+	}
+
+	nm.logger.Debug("Namespace created successfully via subprocess",
+		zap.String("name", name))
+
+	return nil
+}
+
+// cleanupFailedNamespace 清理创建失败的命名空间
+func (nm *namespaceManager) cleanupFailedNamespace(name string) {
+	nm.logger.Debug("Cleaning up failed namespace", zap.String("name", name))
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "ip", "netns", "del", name)
+	cmd.Run() // 忽略错误，因为这是清理操作
 }
 
 // DeleteNamespace 删除网络命名空间

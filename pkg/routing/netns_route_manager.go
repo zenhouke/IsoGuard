@@ -363,7 +363,7 @@ func (nrm *namespaceRouteManager) ListRulesInNamespace(ctx context.Context, name
 
 // CreateNamespaceRoute 创建命名空间间路由
 func (nrm *namespaceRouteManager) CreateNamespaceRoute(ctx context.Context, fromNS, toNS string, config *NamespaceRouteConfig) error {
-	if fromNS == "" || toNS == "" {
+	if fromNS == "" && toNS == "" {
 		return fmt.Errorf("namespace names cannot be empty")
 	}
 	if config == nil {
@@ -386,32 +386,6 @@ func (nrm *namespaceRouteManager) CreateNamespaceRoute(ctx context.Context, from
 		zap.String("to", toNS),
 		zap.String("source_network", config.SourceNetwork.String()),
 		zap.String("target_network", config.TargetNetwork.String()))
-
-	// 1. 创建veth对
-	if err := nrm.createVethPair(config.VethPair.Name1, config.VethPair.Name2); err != nil {
-		return fmt.Errorf("failed to create veth pair: %w", err)
-	}
-
-	// 2. 将veth的一端移动到目标命名空间
-	if err := nrm.moveInterfaceToNamespace(config.VethPair.Name2, toNS); err != nil {
-		nrm.cleanupVethPair(config.VethPair.Name1, config.VethPair.Name2)
-		return fmt.Errorf("failed to move interface to namespace: %w", err)
-	}
-
-	// 3. 配置IP地址
-	if config.VethPair.IP1 != "" {
-		if err := nrm.configureInterfaceInNamespace(fromNS, config.VethPair.Name1, config.VethPair.IP1); err != nil {
-			nrm.cleanupNamespaceRoute(fromNS, toNS, config)
-			return fmt.Errorf("failed to configure interface in source namespace: %w", err)
-		}
-	}
-
-	if config.VethPair.IP2 != "" {
-		if err := nrm.configureInterfaceInNamespace(toNS, config.VethPair.Name2, config.VethPair.IP2); err != nil {
-			nrm.cleanupNamespaceRoute(fromNS, toNS, config)
-			return fmt.Errorf("failed to configure interface in target namespace: %w", err)
-		}
-	}
 
 	// 4. 添加路由规则
 	for _, route := range config.Routes {
@@ -607,88 +581,6 @@ func (nrm *namespaceRouteManager) buildNetlinkRule(rule *RuleConfig) (*netlink.R
 	}
 
 	return netlinkRule, nil
-}
-
-// createVethPair 创建veth对
-func (nrm *namespaceRouteManager) createVethPair(name1, name2 string) error {
-	// 创建veth对
-	veth1 := &netlink.Veth{
-		LinkAttrs: netlink.LinkAttrs{Name: name1},
-		PeerName:  name2,
-	}
-
-	if err := netlink.LinkAdd(veth1); err != nil {
-		return fmt.Errorf("failed to create veth pair: %w", err)
-	}
-
-	nrm.logger.Debug("Veth pair created",
-		zap.String("name1", name1),
-		zap.String("name2", name2))
-
-	return nil
-}
-
-// moveInterfaceToNamespace 将接口移动到指定命名空间
-func (nrm *namespaceRouteManager) moveInterfaceToNamespace(interfaceName, namespace string) error {
-	// 获取接口
-	link, err := netlink.LinkByName(interfaceName)
-	if err != nil {
-		return fmt.Errorf("failed to find interface %s: %w", interfaceName, err)
-	}
-
-	// 获取目标命名空间
-	targetNS, err := netns.GetFromName(namespace)
-	if err != nil {
-		return fmt.Errorf("failed to get namespace %s: %w", namespace, err)
-	}
-	defer targetNS.Close()
-
-	// 移动接口到命名空间
-	if err := netlink.LinkSetNsFd(link, int(targetNS)); err != nil {
-		return fmt.Errorf("failed to move interface %s to namespace %s: %w", interfaceName, namespace, err)
-	}
-
-	nrm.logger.Debug("Interface moved to namespace",
-		zap.String("interface", interfaceName),
-		zap.String("namespace", namespace))
-
-	return nil
-}
-
-// configureInterfaceInNamespace 在指定命名空间中配置接口
-func (nrm *namespaceRouteManager) configureInterfaceInNamespace(namespace, interfaceName, ipAddr string) error {
-	return nrm.executeInNamespace(namespace, func() error {
-		// 获取接口
-		link, err := netlink.LinkByName(interfaceName)
-		if err != nil {
-			return fmt.Errorf("failed to find interface %s: %w", interfaceName, err)
-		}
-
-		// 启动接口
-		if err := netlink.LinkSetUp(link); err != nil {
-			return fmt.Errorf("failed to bring up interface %s: %w", interfaceName, err)
-		}
-
-		// 解析IP地址
-		ip, ipNet, err := net.ParseCIDR(ipAddr)
-		if err != nil {
-			return fmt.Errorf("failed to parse IP address %s: %w", ipAddr, err)
-		}
-		ipNet.IP = ip
-
-		// 添加IP地址
-		addr := &netlink.Addr{IPNet: ipNet}
-		if err := netlink.AddrAdd(link, addr); err != nil {
-			return fmt.Errorf("failed to add IP address %s to interface %s: %w", ipAddr, interfaceName, err)
-		}
-
-		nrm.logger.Debug("Interface configured in namespace",
-			zap.String("namespace", namespace),
-			zap.String("interface", interfaceName),
-			zap.String("ip", ipAddr))
-
-		return nil
-	})
 }
 
 // buildNamespaceRouteKey 构建命名空间路由键
