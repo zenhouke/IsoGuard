@@ -217,14 +217,6 @@ func main() {
 		log.Printf("禁用反向转发失败: %v", err)
 	}
 
-	// 恢复IP转发设置(可选)
-	fmt.Println("恢复IP转发设置...")
-	if !ipv4Enabled {
-		if err := forwardManager.DisableIPv4Forward(); err != nil {
-			log.Printf("禁用IPv4转发失败: %v", err)
-		}
-	}
-
 	fmt.Println("\n转发管理示例完成! ✓")
 }
 

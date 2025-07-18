@@ -5,6 +5,7 @@ go 1.23.1
 toolchain go1.24.4
 
 require (
+	github.com/coreos/go-iptables v0.8.0
 	github.com/gin-gonic/gin v1.10.1
 	github.com/go-playground/validator/v10 v10.27.0
 	github.com/golang-jwt/jwt/v5 v5.0.0

@@ -75,22 +75,6 @@ func (fm *forwardManager) EnableIPv4Forward() error {
 	return nil
 }
 
-// DisableIPv4Forward 禁用IPv4转发
-func (fm *forwardManager) DisableIPv4Forward() error {
-	fm.logger.Info("Disabling IPv4 forwarding")
-
-	if err := fm.writeToSysctl("net.ipv4.ip_forward", "0"); err != nil {
-		return fmt.Errorf("failed to disable IPv4 forwarding: %w", err)
-	}
-
-	fm.cacheMu.Lock()
-	fm.ipv4ForwardEnabled = false
-	fm.cacheMu.Unlock()
-
-	fm.logger.Info("IPv4 forwarding disabled successfully")
-	return nil
-}
-
 // IsIPv4ForwardEnabled 检查IPv4转发是否启用
 func (fm *forwardManager) IsIPv4ForwardEnabled() (bool, error) {
 	value, err := fm.readFromSysctl("net.ipv4.ip_forward")
@@ -120,22 +104,6 @@ func (fm *forwardManager) EnableIPv6Forward() error {
 	fm.cacheMu.Unlock()
 
 	fm.logger.Info("IPv6 forwarding enabled successfully")
-	return nil
-}
-
-// DisableIPv6Forward 禁用IPv6转发
-func (fm *forwardManager) DisableIPv6Forward() error {
-	fm.logger.Info("Disabling IPv6 forwarding")
-
-	if err := fm.writeToSysctl("net.ipv6.conf.all.forwarding", "0"); err != nil {
-		return fmt.Errorf("failed to disable IPv6 forwarding: %w", err)
-	}
-
-	fm.cacheMu.Lock()
-	fm.ipv6ForwardEnabled = false
-	fm.cacheMu.Unlock()
-
-	fm.logger.Info("IPv6 forwarding disabled successfully")
 	return nil
 }
 
@@ -242,18 +210,10 @@ func (fm *forwardManager) DisableMasquerade(outInterface string) error {
 		return fmt.Errorf("output interface cannot be empty")
 	}
 
-	fm.logger.Info("Disabling masquerade", zap.String("interface", outInterface))
-
-	// 删除MASQUERADE规则
 	rule := []string{"iptables", "-t", "nat", "-D", "POSTROUTING", "-o", outInterface, "-j", "MASQUERADE"}
-
 	if err := fm.runCommand(rule...); err != nil {
-		fm.logger.Warn("Failed to remove masquerade rule (may not exist)",
-			zap.String("interface", outInterface),
-			zap.Error(err))
-		// 不返回错误，因为规则可能不存在
+		return fmt.Errorf("failed to disable masquerade: %w", err)
 	}
-
 	fm.logger.Info("Masquerade disabled successfully", zap.String("interface", outInterface))
 	return nil
 }
@@ -269,10 +229,6 @@ func (fm *forwardManager) EnableNAT(sourceNet, outInterface string) error {
 	if err != nil {
 		return fmt.Errorf("invalid source network: %w", err)
 	}
-
-	fm.logger.Info("Enabling NAT",
-		zap.String("source_net", sourceNet),
-		zap.String("interface", outInterface))
 
 	// 添加SNAT规则
 	rule := []string{"iptables", "-t", "nat", "-A", "POSTROUTING", "-s", sourceNet, "-o", outInterface, "-j", "MASQUERADE"}
@@ -562,16 +518,7 @@ func (fm *forwardManager) runCommand(args ...string) error {
 	output, err := cmd.CombinedOutput()
 
 	if err != nil {
-		fm.logger.Error("Command execution failed",
-			zap.Strings("command", args),
-			zap.String("output", string(output)),
-			zap.Error(err))
 		return fmt.Errorf("command failed: %s, output: %s", err, string(output))
 	}
-
-	fm.logger.Debug("Command executed successfully",
-		zap.Strings("command", args),
-		zap.String("output", string(output)))
-
 	return nil
 }

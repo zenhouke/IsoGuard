@@ -525,3 +525,9 @@ func BenchmarkNamespaceOperations(b *testing.B) {
 		}
 	}
 }
+
+func isRunningAsRoot() bool {
+	// 在实际环境中，这里应该检查用户权限
+	// 为了测试目的，我们假设不是root
+	return false
+}

@@ -44,11 +44,11 @@ type RouteManager interface {
 type ForwardManager interface {
 	// IP转发控制
 	EnableIPv4Forward() error
-	DisableIPv4Forward() error
+	// DisableIPv4Forward() error
 	IsIPv4ForwardEnabled() (bool, error)
 
 	EnableIPv6Forward() error
-	DisableIPv6Forward() error
+	// DisableIPv6Forward() error
 	IsIPv6ForwardEnabled() (bool, error)
 
 	// 接口间转发控制

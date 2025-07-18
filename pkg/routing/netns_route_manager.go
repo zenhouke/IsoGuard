@@ -24,7 +24,6 @@ type namespaceRouteManager struct {
 
 	// 当前命名空间句柄缓存
 	currentNS netns.NsHandle
-	nsMu      sync.RWMutex
 }
 
 // NewNamespaceRouteManager 创建新的命名空间路由管理器

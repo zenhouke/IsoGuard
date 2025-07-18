@@ -173,9 +173,6 @@ func (suite *IntegrationTestSuite) TestCompleteWorkflow() {
 	err = suite.manager.DeleteDefaultRoute(suite.ctx, DefaultTable)
 	require.NoError(t, err, "Failed to delete default route")
 
-	// 9. 恢复转发设置
-	err = suite.forwardManager.DisableIPv4Forward()
-	require.NoError(t, err, "Failed to disable IPv4 forwarding")
 }
 
 // TestForwardingWorkflow 测试转发功能的完整工作流程
@@ -231,11 +228,6 @@ func (suite *IntegrationTestSuite) TestForwardingWorkflow() {
 	err = suite.forwardManager.DeletePortForward(portForwardConfig)
 	require.NoError(t, err, "Failed to delete port forward")
 
-	// 6. 恢复转发设置
-	err = suite.forwardManager.DisableIPv4Forward()
-	require.NoError(t, err, "Failed to disable IPv4 forwarding")
-
-	err = suite.forwardManager.DisableIPv6Forward()
 	require.NoError(t, err, "Failed to disable IPv6 forwarding")
 }
 

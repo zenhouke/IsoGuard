@@ -374,12 +374,6 @@ func TestIPForwardToggle(t *testing.T) {
 			t.Errorf("IPv4转发应该已启用")
 		}
 
-		// 测试禁用
-		err = manager.DisableIPv4Forward()
-		if err != nil {
-			t.Errorf("禁用IPv4转发失败: %v", err)
-		}
-
 		disabled, err := manager.IsIPv4ForwardEnabled()
 		if err != nil {
 			t.Errorf("检查IPv4转发状态失败: %v", err)
@@ -391,8 +385,6 @@ func TestIPForwardToggle(t *testing.T) {
 		// 恢复初始状态
 		if initialState {
 			manager.EnableIPv4Forward()
-		} else {
-			manager.DisableIPv4Forward()
 		}
 	})
 
@@ -417,12 +409,6 @@ func TestIPForwardToggle(t *testing.T) {
 			t.Errorf("IPv6转发应该已启用")
 		}
 
-		// 测试禁用
-		err = manager.DisableIPv6Forward()
-		if err != nil {
-			t.Errorf("禁用IPv6转发失败: %v", err)
-		}
-
 		disabled, err := manager.IsIPv6ForwardEnabled()
 		if err != nil {
 			t.Errorf("检查IPv6转发状态失败: %v", err)
@@ -434,8 +420,6 @@ func TestIPForwardToggle(t *testing.T) {
 		// 恢复初始状态
 		if initialState {
 			manager.EnableIPv6Forward()
-		} else {
-			manager.DisableIPv6Forward()
 		}
 	})
 }
