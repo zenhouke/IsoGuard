@@ -17,8 +17,6 @@ import (
 	"wg-manager/pkg/logger"
 
 	"github.com/gin-gonic/gin"
-
-	_ "wg-manager/docs" // 导入swagger文档
 )
 
 // @title WireGuard Manager API

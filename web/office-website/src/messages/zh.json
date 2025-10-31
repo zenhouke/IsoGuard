@@ -1,0 +1,60 @@
+{
+    "common": {
+        "loading": "加载中...",
+        "error": "发生错误",
+        "success": "成功",
+        "confirm": "确认",
+        "cancel": "取消"
+    },
+    "nav": {
+        "home": "首页",
+        "pricing": "定价",
+        "product": "产品",
+        "solutions": "解决方案",
+        "help": "帮助中心",
+        "login": "登录",
+        "signup": "注册",
+        "dashboard": "控制面板"
+    },
+    "home": {
+        "hero": {
+            "title": "企业级网络隔离的 VPN 服务",
+            "subtitle": "基于 WireGuard 和 Linux 命名空间技术，为每个用户提供完全隔离的网络环境，独立出口IP，零信任架构",
+            "cta": {
+                "trial": "免费试用",
+                "demo": "观看演示"
+            }
+        }
+    },
+    "pricing": {
+        "title": "选择最适合您的方案",
+        "subtitle": "透明的定价，灵活的计费方式，随时升级或降级",
+        "monthly": "月付",
+        "yearly": "年付 (优惠20%)",
+        "plans": {
+            "free": {
+                "name": "免费版",
+                "description": "适合轻度使用"
+            },
+            "standard": {
+                "name": "标准版",
+                "description": "最受欢迎"
+            },
+            "pro": {
+                "name": "专业版",
+                "description": "专业用户首选"
+            }
+        },
+        "cta": "立即购买"
+    },
+    "dashboard": {
+        "title": "控制面板",
+        "welcome": "欢迎回来！这里是您的服务概览",
+        "stats": {
+            "bandwidth": "本月流量使用",
+            "devices": "活跃设备",
+            "billing": "本月费用",
+            "connectionTime": "连接时长"
+        }
+    }
+}

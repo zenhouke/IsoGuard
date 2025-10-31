@@ -1,0 +1,60 @@
+{
+    "common": {
+        "loading": "Loading...",
+        "error": "Error occurred",
+        "success": "Success",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
+    },
+    "nav": {
+        "home": "Home",
+        "pricing": "Pricing",
+        "product": "Product",
+        "solutions": "Solutions",
+        "help": "Help Center",
+        "login": "Login",
+        "signup": "Sign Up",
+        "dashboard": "Dashboard"
+    },
+    "home": {
+        "hero": {
+            "title": "Enterprise-Grade Network Isolated VPN Service",
+            "subtitle": "Based on WireGuard and Linux namespace technology, providing completely isolated network environment for each user with dedicated exit IP and zero-trust architecture",
+            "cta": {
+                "trial": "Free Trial",
+                "demo": "Watch Demo"
+            }
+        }
+    },
+    "pricing": {
+        "title": "Choose Your Perfect Plan",
+        "subtitle": "Transparent pricing, flexible billing, upgrade or downgrade anytime",
+        "monthly": "Monthly",
+        "yearly": "Yearly (Save 20%)",
+        "plans": {
+            "free": {
+                "name": "Free",
+                "description": "For light usage"
+            },
+            "standard": {
+                "name": "Standard",
+                "description": "Most Popular"
+            },
+            "pro": {
+                "name": "Professional",
+                "description": "For Power Users"
+            }
+        },
+        "cta": "Get Started"
+    },
+    "dashboard": {
+        "title": "Dashboard",
+        "welcome": "Welcome back! Here's your service overview",
+        "stats": {
+            "bandwidth": "Monthly Bandwidth",
+            "devices": "Active Devices",
+            "billing": "Monthly Cost",
+            "connectionTime": "Connection Time"
+        }
+    }
+}

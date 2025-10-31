@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "home": "Home",
+    "product": "Product",
+    "pricing": "Pricing",
+    "solutions": "Solutions",
+    "docs": "Docs",
+    "blog": "Blog",
+    "login": "Login",
+    "signup": "Free Trial"
+  },
+  "hero": {
+    "title": "Enterprise-Grade Network Isolation {highlight} Service",
+    "highlight": "WireGuard VPN",
+    "subtitle": "Complete Isolation Based on Linux Namespaces | Independent Exit IP | Zero Trust Architecture",
+    "cta": "Start 14-Day Free Trial →",
+    "demo": "Watch Demo",
+    "sla": "99.9% Uptime SLA"
+  },
+  "features": {
+    "title": "Why Choose Our VPN?",
+    "subtitle": "Kernel-level network isolation technology providing enterprise-grade security and ultimate performance",
+    "isolation": {
+      "title": "Physical-Level Isolation",
+      "subtitle": "Kernel-Level Security",
+      "description": "Kernel-level isolation based on Linux namespaces, each user has a completely independent network stack, more secure than traditional VPNs."
+    },
+    "performance": {
+      "title": "High Performance Low Latency",
+      "subtitle": "WireGuard Native",
+      "description": "WireGuard kernel native support, performance 4-5 times faster than traditional VPNs, lower latency, more stable connection."
+    },
+    "zeroTrust": {
+      "title": "Zero Trust Architecture",
+      "subtitle": "Complete Isolation",
+      "description": "Namespace-level complete isolation, zero trust between users, single user failure will not affect other users."
+    },
+    "independentIp": {
+      "title": "Independent IP Exit",
+      "subtitle": "Avoid IP Pollution",
+      "description": "Each user has an independent public exit IP, avoiding IP pollution and ban risks, protecting your privacy."
+    },
+    "enterprise": {
+      "title": "Enterprise Interconnection",
+      "subtitle": "SD-WAN",
+      "description": "Enterprise employees naturally interconnect, no additional configuration required, supports SD-WAN networking, improving team collaboration efficiency."
+    },
+    "billing": {
+      "title": "Accurate Billing",
+      "subtitle": "Transparent Pricing",
+      "description": "Multi-level traffic statistics, pay-as-you-go, transparent pricing, no hidden fees, supports real-time usage queries."
+    }
+  },
+  "pricing": {
+    "title": "Choose Your Plan",
+    "subtitle": "Flexible pricing plans to meet different needs of individuals and enterprises",
+    "free": {
+      "name": "Free",
+      "price": "$0",
+      "period": "/month",
+      "features": ["5GB Traffic", "Shared IP", "5Mbps", "1 Device"],
+      "cta": "Get Started"
+    },
+    "standard": {
+      "name": "Standard",
+      "price": "$9.99",
+      "period": "/month",
+      "badge": "🔥 Popular",
+      "features": ["100GB Traffic", "Dedicated IP", "50Mbps", "3 Devices"],
+      "cta": "Buy Now"
+    },
+    "pro": {
+      "name": "Professional",
+      "price": "$29.99",
+      "period": "/month",
+      "features": ["Unlimited Traffic", "Multi-Region IP", "Unlimited Speed", "10 Devices"],
+      "cta": "Buy Now"
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "price": "Custom",
+      "period": "",
+      "features": ["Custom Quota", "Enterprise Network", "Dedicated Bandwidth", "Unlimited"],
+      "cta": "Contact Sales"
+    },
+    "viewDetails": "View Complete Pricing and Feature Comparison"
+  },
+  "footer": {
+    "product": {
+      "title": "Product",
+      "architecture": "Architecture",
+      "security": "Security",
+      "comparison": "Comparison",
+      "pricing": "Pricing"
+    },
+    "solutions": {
+      "title": "Solutions",
+      "personal": "Personal",
+      "enterprise": "Enterprise",
+      "developer": "Developer"
+    },
+    "resources": {
+      "title": "Resources",
+      "docs": "Documentation",
+      "api": "API Docs",
+      "tutorials": "Tutorials",
+      "status": "Status"
+    },
+    "company": {
+      "title": "Company",
+      "about": "About Us",
+      "blog": "Blog",
+      "contact": "Contact",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "copyright": "© 2025 WireGuard VPN. All rights reserved."
+  },
+  "dashboard": {
+    "title": "Dashboard Overview",
+    "bandwidth": "Monthly Bandwidth Usage",
+    "devices": "Active Devices",
+    "billing": "Monthly Cost",
+    "connectionTime": "Connection Time",
+    "recentActivity": "Recent Activity",
+    "quickActions": "Quick Actions",
+    "addDevice": "Add Device",
+    "downloadConfig": "Download Config",
+    "viewUsage": "View Usage"
+  }
+}
+

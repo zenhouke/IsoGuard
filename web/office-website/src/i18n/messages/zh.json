@@ -1,0 +1,132 @@
+{
+  "nav": {
+    "home": "首页",
+    "product": "产品",
+    "pricing": "定价",
+    "solutions": "解决方案",
+    "docs": "文档",
+    "blog": "博客",
+    "login": "登录",
+    "signup": "免费试用"
+  },
+  "hero": {
+    "title": "企业级网络隔离的 {highlight} 服务",
+    "highlight": "WireGuard VPN",
+    "subtitle": "基于 Linux 命名空间的完全隔离 | 独立出口IP | 零信任架构",
+    "cta": "立即开始 14 天免费试用 →",
+    "demo": "观看演示视频",
+    "sla": "99.9% 可用性 SLA"
+  },
+  "features": {
+    "title": "为什么选择我们的 VPN？",
+    "subtitle": "基于内核级网络隔离技术，提供企业级安全保障和极致性能",
+    "isolation": {
+      "title": "物理级隔离",
+      "subtitle": "内核级安全",
+      "description": "基于 Linux 命名空间的内核级隔离，每个用户拥有完全独立的网络栈，比传统 VPN 更安全。"
+    },
+    "performance": {
+      "title": "高性能低延迟",
+      "subtitle": "WireGuard 原生",
+      "description": "WireGuard 内核原生支持，性能比传统 VPN 快 4-5 倍，延迟更低，连接更稳定。"
+    },
+    "zeroTrust": {
+      "title": "零信任架构",
+      "subtitle": "完全隔离",
+      "description": "命名空间级完全隔离，用户间零信任，单个用户故障不会影响其他用户。"
+    },
+    "independentIp": {
+      "title": "独立IP出口",
+      "subtitle": "避免IP污染",
+      "description": "每个用户拥有独立的公网出口 IP，避免 IP 污染和封禁风险，保护您的隐私。"
+    },
+    "enterprise": {
+      "title": "企业互通",
+      "subtitle": "SD-WAN",
+      "description": "企业员工自然互通，无需额外配置，支持 SD-WAN 组网，提升团队协作效率。"
+    },
+    "billing": {
+      "title": "精准计费",
+      "subtitle": "透明定价",
+      "description": "多层级流量统计，按需付费，透明定价，无隐藏费用，支持实时使用量查询。"
+    }
+  },
+  "pricing": {
+    "title": "选择适合您的套餐",
+    "subtitle": "灵活的价格方案，满足个人和企业的不同需求",
+    "free": {
+      "name": "免费版",
+      "price": "$0",
+      "period": "/月",
+      "features": ["5GB流量", "共享IP", "5Mbps", "1设备"],
+      "cta": "开始使用"
+    },
+    "standard": {
+      "name": "标准版",
+      "price": "$9.99",
+      "period": "/月",
+      "badge": "🔥 热门",
+      "features": ["100GB流量", "独立IP", "50Mbps", "3设备"],
+      "cta": "立即购买"
+    },
+    "pro": {
+      "name": "专业版",
+      "price": "$29.99",
+      "period": "/月",
+      "features": ["无限流量", "多地域IP", "不限速", "10设备"],
+      "cta": "立即购买"
+    },
+    "enterprise": {
+      "name": "企业版",
+      "price": "定制",
+      "period": "",
+      "features": ["定制配额", "企业互通", "专线带宽", "无限制"],
+      "cta": "联系销售"
+    },
+    "viewDetails": "查看完整定价和功能对比"
+  },
+  "footer": {
+    "product": {
+      "title": "产品",
+      "architecture": "技术架构",
+      "security": "安全特性",
+      "comparison": "功能对比",
+      "pricing": "定价"
+    },
+    "solutions": {
+      "title": "解决方案",
+      "personal": "个人用户",
+      "enterprise": "企业用户",
+      "developer": "开发者"
+    },
+    "resources": {
+      "title": "资源",
+      "docs": "文档",
+      "api": "API文档",
+      "tutorials": "教程",
+      "status": "状态页"
+    },
+    "company": {
+      "title": "公司",
+      "about": "关于我们",
+      "blog": "博客",
+      "contact": "联系我们",
+      "privacy": "隐私政策",
+      "terms": "服务条款"
+    },
+    "copyright": "© 2025 WireGuard VPN. All rights reserved."
+  },
+  "dashboard": {
+    "title": "控制面板概览",
+    "bandwidth": "本月流量使用",
+    "devices": "活跃设备",
+    "billing": "本月费用",
+    "connectionTime": "连接时长",
+    "recentActivity": "最近活动",
+    "quickActions": "快速操作",
+    "addDevice": "添加新设备",
+    "downloadConfig": "下载配置文件",
+    "viewUsage": "查看使用详情"
+  }
+}
+
