@@ -11,8 +11,8 @@ export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
   
   // 不需要显示导航栏和页脚的页面
-  const noLayoutPages = ['/login', '/signup'];
-  const showLayout = !noLayoutPages.includes(router.pathname);
+  const noLayoutPages = ['/login', '/signup', '/404'];
+  const showLayout = !noLayoutPages.includes(router.pathname) && !router.pathname.startsWith('/dashboard');
 
   return (
     <I18nProvider initialLocale={initialLocale}>

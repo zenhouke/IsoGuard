@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { GetServerSideProps } from 'next';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import { isAuthenticated } from '../lib/auth/mockAuthService';
 import type { Locale } from '../lib/i18n/context';
@@ -12,16 +12,56 @@ interface DashboardPageProps {
 
 export default function DashboardPage({ initialLocale }: DashboardPageProps) {
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+  const [isAuth, setIsAuth] = useState(false);
 
   useEffect(() => {
+    // 标记客户端已挂载
+    setIsClient(true);
+    
     // 检查用户是否登录
-    if (!isAuthenticated()) {
+    const authenticated = isAuthenticated();
+    setIsAuth(authenticated);
+    
+    if (!authenticated) {
       router.push('/login');
     }
   }, [router]);
 
-  if (!isAuthenticated()) {
-    return null; // 或者显示加载中状态
+  // 在客户端挂载前显示加载状态
+  if (!isClient) {
+    return (
+      <>
+        <Head>
+          <title>控制面板 - WireGuard VPN</title>
+          <meta name="description" content="管理您的 WireGuard VPN 服务" />
+        </Head>
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary-600 border-r-transparent"></div>
+            <p className="mt-4 text-gray-600">加载中...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  // 客户端挂载后，如果未认证，显示加载状态（等待跳转）
+  if (!isAuth) {
+    return (
+      <>
+        <Head>
+          <title>控制面板 - WireGuard VPN</title>
+          <meta name="description" content="管理您的 WireGuard VPN 服务" />
+        </Head>
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary-600 border-r-transparent"></div>
+            <p className="mt-4 text-gray-600">跳转中...</p>
+          </div>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -31,9 +71,7 @@ export default function DashboardPage({ initialLocale }: DashboardPageProps) {
         <meta name="description" content="管理您的 WireGuard VPN 服务" />
       </Head>
 
-      <div className="min-h-screen bg-background-light">
-        <DashboardOverview />
-      </div>
+      <DashboardOverview />
     </>
   );
 }

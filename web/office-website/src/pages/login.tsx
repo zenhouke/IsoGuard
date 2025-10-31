@@ -269,10 +269,21 @@ export default function LoginPage({ title, subtitle }: LoginPageProps) {
           </form>
 
           {/* Test Account Info */}
-          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800">
-            <p className="font-semibold mb-1">测试账号 / Test Account:</p>
-            <p>Email: test@example.com</p>
-            <p>Password: 123456</p>
+          <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800">
+            <p className="font-semibold mb-2 text-sm">测试账号 / Test Accounts:</p>
+            <div className="space-y-2">
+              <div className="bg-white p-2 rounded">
+                <p className="font-medium text-blue-900 mb-1">👤 个人用户 / Personal User:</p>
+                <p>📧 Email: <code className="bg-blue-100 px-1 py-0.5 rounded">test@example.com</code></p>
+                <p>🔑 Password: <code className="bg-blue-100 px-1 py-0.5 rounded">123456</code></p>
+              </div>
+              <div className="bg-white p-2 rounded">
+                <p className="font-medium text-blue-900 mb-1">🏢 企业用户 / Enterprise User:</p>
+                <p>📧 Email: <code className="bg-blue-100 px-1 py-0.5 rounded">enterprise@example.com</code></p>
+                <p>🔑 Password: <code className="bg-blue-100 px-1 py-0.5 rounded">123456</code></p>
+                <p className="text-[10px] mt-1 text-blue-600">TechCorp Inc. · 50 employees</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

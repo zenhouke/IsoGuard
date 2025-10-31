@@ -411,15 +411,264 @@
   },
   "dashboard": {
     "title": "Dashboard Overview",
+    "welcome": "Welcome back!",
+    "currentPlan": "Current Plan",
+    "enterprisePlan": "Enterprise Plan",
+    "employees": "employees",
+    "upgradePlan": "Upgrade Plan",
+    "manageSubscription": "Manage Subscription",
+    "nav": {
+      "overview": "Overview",
+      "billing": "Billing",
+      "network": "Network",
+      "peerNetwork": "Peer Network",
+      "profile": "Profile",
+      "docs": "Docs",
+      "support": "Support"
+    },
+    "menu": {
+      "profile": "Profile",
+      "security": "Security",
+      "settings": "Settings",
+      "logout": "Logout"
+    },
+    "monthlyUsage": {
+      "title": "Monthly Usage",
+      "trafficUsage": "Traffic Usage",
+      "remaining": "Remaining",
+      "days": "days",
+      "remainingTraffic": "Remaining Traffic",
+      "currentBandwidth": "Current Bandwidth",
+      "onlineDevices": "Online Devices",
+      "devices": "devices"
+    },
+    "cards": {
+      "exitIP": "Exit IP",
+      "copy": "Copy",
+      "copied": "Copied",
+      "connectionStatus": "Connection Status",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "latency": "Latency",
+      "monthlyCost": "Monthly Cost",
+      "overage": "Overage",
+      "noOverage": "No Overage"
+    },
+    "trafficTrend": {
+      "title": "Traffic Trend",
+      "subtitle": "Last 7 days traffic usage",
+      "peak": "Peak"
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "downloadConfig": "Download Config",
+      "resetKey": "Reset Key",
+      "viewDocs": "View Docs",
+      "contactSupport": "Contact Support"
+    },
     "bandwidth": "Monthly Bandwidth Usage",
     "devices": "Active Devices",
     "billing": "Monthly Cost",
     "connectionTime": "Connection Time",
     "recentActivity": "Recent Activity",
-    "quickActions": "Quick Actions",
     "addDevice": "Add Device",
-    "downloadConfig": "Download Config",
     "viewUsage": "View Usage"
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Manage your personal information and account settings",
+    "saveChanges": "Save Changes",
+    "basicInfo": {
+      "title": "Basic Information",
+      "avatar": "Avatar",
+      "changeAvatar": "Change Avatar",
+      "username": "Username",
+      "edit": "Edit",
+      "email": "Email",
+      "verified": "Verified",
+      "phone": "Phone",
+      "modify": "Modify",
+      "userId": "User ID",
+      "copy": "Copy",
+      "copied": "Copied",
+      "registeredAt": "Registered At",
+      "lastLogin": "Last Login",
+      "enterpriseInfo": "Enterprise Information",
+      "userType": "User Type",
+      "enterpriseUser": "Enterprise User",
+      "companyName": "Company Name",
+      "employeeCount": "Employee Count"
+    },
+    "accountStatus": {
+      "title": "Account Status",
+      "planType": "Plan Type",
+      "manageSubscription": "Manage Subscription",
+      "accountStatus": "Account Status",
+      "normal": "Normal",
+      "memberLevel": "Member Level",
+      "using": "using for",
+      "pointsBalance": "Points Balance",
+      "points": "pts",
+      "pointsMall": "Points Mall"
+    },
+    "security": {
+      "title": "Security Settings",
+      "loginPassword": "Login Password",
+      "lastChanged": "Last Changed",
+      "changePassword": "Change Password",
+      "twoFactor": "Two-Factor Auth (2FA)",
+      "status": "Status",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "manage": "Manage",
+      "deviceManagement": "Device Management",
+      "activeDevices": "Active Devices",
+      "devices": "devices",
+      "viewDetails": "View Details",
+      "apiKeys": "API Keys",
+      "created": "Created",
+      "keys": "keys",
+      "manageKeys": "Manage Keys"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "language": "Language Preference",
+      "timezone": "Timezone",
+      "notifications": "Notification Preferences",
+      "emailNotifications": "Email Notifications (billing, system messages)",
+      "smsNotifications": "SMS Notifications (security alerts)",
+      "pushNotifications": "Browser Push Notifications",
+      "trafficThreshold": "Traffic Alert Threshold",
+      "thresholdDescription": "Alert when traffic usage reaches this percentage"
+    },
+    "accountActions": {
+      "title": "Account Actions",
+      "exportData": "Export Personal Data",
+      "pauseService": "Pause Service",
+      "deleteAccount": "Delete Account"
+    }
+  },
+  "billing": {
+    "currentPlan": {
+      "title": "Current Plan",
+      "planName": "Plan Name",
+      "nextRenewal": "Next Renewal",
+      "autoRenew": "Auto-renew",
+      "features": "Plan Includes",
+      "upgrade": "Upgrade Plan",
+      "switchToYearly": "Switch to Yearly (Save 20%)"
+    },
+    "cycle": {
+      "monthly": "month",
+      "yearly": "year"
+    },
+    "currentBill": {
+      "title": "Current Bill Preview",
+      "subscription": "Subscription Fee",
+      "overage": "Overage Fee",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "total": "Total",
+      "nextBilling": "Will be charged on",
+      "autoDeduct": "automatically"
+    },
+    "paymentMethods": {
+      "title": "Payment Methods",
+      "expiry": "Expires",
+      "default": "Default",
+      "delete": "Delete",
+      "add": "Add New Payment Method"
+    },
+    "invoices": {
+      "title": "Billing History",
+      "invoiceId": "Invoice ID",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "status": "Status",
+      "action": "Action",
+      "paid": "Paid",
+      "pending": "Pending",
+      "overdue": "Overdue",
+      "download": "Download",
+      "downloadAll": "Download All Invoices"
+    }
+  },
+  "network": {
+    "stats": {
+      "totalDevices": "Total Devices",
+      "onlineDevices": "Online Devices",
+      "totalTraffic": "Total Traffic",
+      "avgLatency": "Avg Latency"
+    },
+    "nodes": {
+      "title": "Node Selection",
+      "online": "Online",
+      "maintenance": "Maintenance",
+      "current": "Current"
+    },
+    "devices": {
+      "title": "Device Management",
+      "add": "Add Device",
+      "lastConnected": "Last Connected",
+      "trafficUsed": "Traffic Used",
+      "online": "Online",
+      "offline": "Offline",
+      "downloadConfig": "Download Config",
+      "delete": "Delete"
+    },
+    "logs": {
+      "title": "Connection Logs",
+      "time": "Time",
+      "device": "Device",
+      "action": "Action",
+      "duration": "Duration",
+      "traffic": "Traffic",
+      "connected": "Connected",
+      "disconnected": "Disconnected"
+    }
+  },
+  "peerNetwork": {
+    "title": "Peer Network Configuration",
+    "subtitle": "Configure public IP addresses of other sites and establish site-to-site secure connections",
+    "stats": {
+      "totalSites": "Total Sites",
+      "connected": "Connected",
+      "totalTraffic": "Total Traffic",
+      "avgLatency": "Avg Latency"
+    },
+    "localSite": {
+      "title": "Local Site Information",
+      "publicIP": "Public IP",
+      "publicKey": "Public Key",
+      "listenPort": "Listen Port"
+    },
+    "sites": {
+      "title": "Peer Sites List",
+      "add": "Add Site",
+      "empty": "No peer sites",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "publicIP": "Public IP",
+      "allowedIPs": "Allowed IPs",
+      "traffic": "Traffic",
+      "latency": "Latency",
+      "lastHandshake": "Last Handshake",
+      "test": "Test Connection",
+      "download": "Download Config",
+      "delete": "Delete"
+    },
+    "addModal": {
+      "title": "Add Peer Site",
+      "name": "Site Name",
+      "description": "Description",
+      "publicIP": "Public IP Address",
+      "publicKey": "Peer Public Key",
+      "allowedIPs": "Allowed IPs (CIDR)",
+      "keepalive": "Persistent Keepalive (seconds)",
+      "cancel": "Cancel",
+      "submit": "Add Site"
+    }
   },
   "architecture": {
     "title": "Enterprise Network Isolation Architecture",

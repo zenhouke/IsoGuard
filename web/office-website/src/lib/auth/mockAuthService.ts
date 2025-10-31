@@ -18,18 +18,40 @@ export interface AuthResponse {
     id: string;
     name: string;
     email: string;
+    userType: UserType;
+    companyName?: string;
+    employeeCount?: number;
   };
   error?: string;
 }
 
-// 模拟用户数据库
-const mockUsers = new Map<string, { name: string; email: string; password: string }>();
+export type UserType = 'personal' | 'enterprise';
 
-// 添加一个测试用户
+// 模拟用户数据库
+const mockUsers = new Map<string, { 
+  name: string; 
+  email: string; 
+  password: string; 
+  userType: UserType;
+  companyName?: string;
+  employeeCount?: number;
+}>();
+
+// 添加测试用户（个人和企业）
 mockUsers.set('test@example.com', {
   name: 'Test User',
   email: 'test@example.com',
   password: '123456',
+  userType: 'personal',
+});
+
+mockUsers.set('enterprise@example.com', {
+  name: 'Enterprise Admin',
+  email: 'enterprise@example.com',
+  password: '123456',
+  userType: 'enterprise',
+  companyName: 'TechCorp Inc.',
+  employeeCount: 50,
 });
 
 /**
@@ -52,15 +74,24 @@ export async function mockLogin(credentials: LoginCredentials): Promise<AuthResp
   // 生成模拟 token
   const token = btoa(JSON.stringify({ email: user.email, timestamp: Date.now() }));
 
-  // 如果选择记住我，保存到 localStorage
-  if (credentials.rememberMe) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('user', JSON.stringify({
-        id: btoa(user.email),
-        name: user.name,
-        email: user.email,
-      }));
+  // 保存认证状态到 localStorage (总是保存，用于会话认证)
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('auth_token', token);
+    localStorage.setItem('user', JSON.stringify({
+      id: btoa(user.email),
+      name: user.name,
+      email: user.email,
+      userType: user.userType,
+      companyName: user.companyName,
+      employeeCount: user.employeeCount,
+    }));
+    localStorage.setItem('isAuthenticated', 'true');
+    
+    // 如果选择记住我，设置标记
+    if (credentials.rememberMe) {
+      localStorage.setItem('remember_me', 'true');
+    } else {
+      localStorage.removeItem('remember_me');
     }
   }
 
@@ -71,6 +102,9 @@ export async function mockLogin(credentials: LoginCredentials): Promise<AuthResp
       id: btoa(user.email),
       name: user.name,
       email: user.email,
+      userType: user.userType,
+      companyName: user.companyName,
+      employeeCount: user.employeeCount,
     },
   };
 }
@@ -90,15 +124,19 @@ export async function mockSignup(data: SignupData): Promise<AuthResponse> {
     };
   }
 
-  // 创建新用户
+  // 创建新用户（默认为个人用户）
   mockUsers.set(data.email, {
     name: data.name,
     email: data.email,
     password: data.password,
+    userType: 'personal',
   });
 
   // 生成模拟 token
   const token = btoa(JSON.stringify({ email: data.email, timestamp: Date.now() }));
+
+  // 创建的新用户默认为个人用户
+  const newUser = mockUsers.get(data.email)!;
 
   // 自动登录
   if (typeof window !== 'undefined') {
@@ -107,7 +145,9 @@ export async function mockSignup(data: SignupData): Promise<AuthResponse> {
       id: btoa(data.email),
       name: data.name,
       email: data.email,
+      userType: newUser.userType,
     }));
+    localStorage.setItem('isAuthenticated', 'true');
   }
 
   return {
@@ -117,6 +157,7 @@ export async function mockSignup(data: SignupData): Promise<AuthResponse> {
       id: btoa(data.email),
       name: data.name,
       email: data.email,
+      userType: newUser.userType,
     },
   };
 }
@@ -128,6 +169,8 @@ export function mockLogout(): void {
   if (typeof window !== 'undefined') {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('remember_me');
   }
 }
 
@@ -142,7 +185,14 @@ export function isAuthenticated(): boolean {
 /**
  * 获取当前用户
  */
-export function getCurrentUser(): { id: string; name: string; email: string } | null {
+export function getCurrentUser(): { 
+  id: string; 
+  name: string; 
+  email: string; 
+  userType: UserType;
+  companyName?: string;
+  employeeCount?: number;
+} | null {
   if (typeof window === 'undefined') return null;
   const userStr = localStorage.getItem('user');
   if (!userStr) return null;
@@ -151,5 +201,20 @@ export function getCurrentUser(): { id: string; name: string; email: string } | 
   } catch {
     return null;
   }
+}
+
+/**
+ * 获取用户类型
+ */
+export function getUserType(): UserType | null {
+  const user = getCurrentUser();
+  return user?.userType || null;
+}
+
+/**
+ * 检查是否为企业用户
+ */
+export function isEnterpriseUser(): boolean {
+  return getUserType() === 'enterprise';
 }
 

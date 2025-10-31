@@ -411,15 +411,264 @@
   },
   "dashboard": {
     "title": "控制面板概览",
+    "welcome": "欢迎回来！",
+    "currentPlan": "当前套餐",
+    "enterprisePlan": "企业套餐",
+    "employees": "名员工",
+    "upgradePlan": "升级套餐",
+    "manageSubscription": "管理订阅",
+    "nav": {
+      "overview": "概览",
+      "billing": "计费",
+      "network": "网络",
+      "peerNetwork": "对等网络",
+      "profile": "个人中心",
+      "docs": "文档",
+      "support": "支持"
+    },
+    "menu": {
+      "profile": "个人中心",
+      "security": "安全设置",
+      "settings": "偏好设置",
+      "logout": "登出"
+    },
+    "monthlyUsage": {
+      "title": "本月使用情况",
+      "trafficUsage": "流量使用",
+      "remaining": "剩余",
+      "days": "天",
+      "remainingTraffic": "剩余流量",
+      "currentBandwidth": "当前带宽",
+      "onlineDevices": "在线设备",
+      "devices": "台"
+    },
+    "cards": {
+      "exitIP": "出口IP",
+      "copy": "复制",
+      "copied": "已复制",
+      "connectionStatus": "连接状态",
+      "connected": "已连接",
+      "disconnected": "未连接",
+      "latency": "延迟",
+      "monthlyCost": "本月费用",
+      "overage": "超额费用",
+      "noOverage": "无超额费用"
+    },
+    "trafficTrend": {
+      "title": "流量趋势图",
+      "subtitle": "最近7天的流量使用情况",
+      "peak": "峰值"
+    },
+    "quickActions": {
+      "title": "快速操作",
+      "downloadConfig": "下载配置文件",
+      "resetKey": "重置密钥",
+      "viewDocs": "查看文档",
+      "contactSupport": "联系支持"
+    },
     "bandwidth": "本月流量使用",
     "devices": "活跃设备",
     "billing": "本月费用",
     "connectionTime": "连接时长",
     "recentActivity": "最近活动",
-    "quickActions": "快速操作",
     "addDevice": "添加新设备",
-    "downloadConfig": "下载配置文件",
     "viewUsage": "查看使用详情"
+  },
+  "profile": {
+    "title": "个人中心",
+    "subtitle": "管理您的个人信息和账户设置",
+    "saveChanges": "保存更改",
+    "basicInfo": {
+      "title": "基本信息",
+      "avatar": "头像",
+      "changeAvatar": "更换头像",
+      "username": "用户名",
+      "edit": "编辑",
+      "email": "邮箱",
+      "verified": "已验证",
+      "phone": "手机号",
+      "modify": "修改",
+      "userId": "用户ID",
+      "copy": "复制",
+      "copied": "已复制",
+      "registeredAt": "注册时间",
+      "lastLogin": "上次登录",
+      "enterpriseInfo": "企业信息",
+      "userType": "用户类型",
+      "enterpriseUser": "企业用户",
+      "companyName": "公司名称",
+      "employeeCount": "员工数量"
+    },
+    "accountStatus": {
+      "title": "账户状态",
+      "planType": "套餐类型",
+      "manageSubscription": "管理订阅",
+      "accountStatus": "账户状态",
+      "normal": "正常",
+      "memberLevel": "会员等级",
+      "using": "使用",
+      "pointsBalance": "积分余额",
+      "points": "分",
+      "pointsMall": "积分商城"
+    },
+    "security": {
+      "title": "安全设置",
+      "loginPassword": "登录密码",
+      "lastChanged": "上次修改",
+      "changePassword": "修改密码",
+      "twoFactor": "两步验证 (2FA)",
+      "status": "状态",
+      "enabled": "已启用",
+      "disabled": "未启用",
+      "manage": "管理",
+      "deviceManagement": "登录设备管理",
+      "activeDevices": "当前活跃设备",
+      "devices": "台",
+      "viewDetails": "查看详情",
+      "apiKeys": "API密钥",
+      "created": "已创建",
+      "keys": "个",
+      "manageKeys": "管理密钥"
+    },
+    "preferences": {
+      "title": "偏好设置",
+      "language": "语言偏好",
+      "timezone": "时区",
+      "notifications": "通知偏好",
+      "emailNotifications": "邮件通知（账单、系统消息）",
+      "smsNotifications": "短信通知（安全告警）",
+      "pushNotifications": "浏览器推送通知",
+      "trafficThreshold": "流量告警阈值",
+      "thresholdDescription": "当流量使用达到此比例时提醒"
+    },
+    "accountActions": {
+      "title": "账户操作",
+      "exportData": "导出个人数据",
+      "pauseService": "暂停服务",
+      "deleteAccount": "注销账户"
+    }
+  },
+  "billing": {
+    "currentPlan": {
+      "title": "当前套餐",
+      "planName": "套餐名称",
+      "nextRenewal": "下次续费",
+      "autoRenew": "自动续费",
+      "features": "套餐包含",
+      "upgrade": "升级套餐",
+      "switchToYearly": "切换到年付（节省20%）"
+    },
+    "cycle": {
+      "monthly": "月",
+      "yearly": "年"
+    },
+    "currentBill": {
+      "title": "本月账单预览",
+      "subscription": "订阅费",
+      "overage": "超额流量费",
+      "subtotal": "小计",
+      "tax": "税费",
+      "total": "总计",
+      "nextBilling": "将于",
+      "autoDeduct": "自动扣款"
+    },
+    "paymentMethods": {
+      "title": "支付方式",
+      "expiry": "有效期",
+      "default": "默认",
+      "delete": "删除",
+      "add": "添加新的支付方式"
+    },
+    "invoices": {
+      "title": "账单历史",
+      "invoiceId": "账单编号",
+      "date": "日期",
+      "description": "描述",
+      "amount": "金额",
+      "status": "状态",
+      "action": "操作",
+      "paid": "已支付",
+      "pending": "待支付",
+      "overdue": "逾期",
+      "download": "下载",
+      "downloadAll": "下载全部账单"
+    }
+  },
+  "network": {
+    "stats": {
+      "totalDevices": "总设备数",
+      "onlineDevices": "在线设备",
+      "totalTraffic": "总流量",
+      "avgLatency": "平均延迟"
+    },
+    "nodes": {
+      "title": "节点选择",
+      "online": "在线",
+      "maintenance": "维护中",
+      "current": "当前"
+    },
+    "devices": {
+      "title": "设备管理",
+      "add": "添加设备",
+      "lastConnected": "最后连接",
+      "trafficUsed": "流量使用",
+      "online": "在线",
+      "offline": "离线",
+      "downloadConfig": "下载配置",
+      "delete": "删除"
+    },
+    "logs": {
+      "title": "连接日志",
+      "time": "时间",
+      "device": "设备",
+      "action": "操作",
+      "duration": "持续时长",
+      "traffic": "流量",
+      "connected": "已连接",
+      "disconnected": "已断开"
+    }
+  },
+  "peerNetwork": {
+    "title": "对等网络配置",
+    "subtitle": "配置其他站点的公网IP地址，建立站点到站点的安全连接",
+    "stats": {
+      "totalSites": "总站点数",
+      "connected": "已连接",
+      "totalTraffic": "总流量",
+      "avgLatency": "平均延迟"
+    },
+    "localSite": {
+      "title": "本地站点信息",
+      "publicIP": "公网IP",
+      "publicKey": "公钥",
+      "listenPort": "监听端口"
+    },
+    "sites": {
+      "title": "对等站点列表",
+      "add": "添加站点",
+      "empty": "暂无对等站点",
+      "connected": "已连接",
+      "disconnected": "未连接",
+      "publicIP": "公网IP",
+      "allowedIPs": "允许IP段",
+      "traffic": "流量",
+      "latency": "延迟",
+      "lastHandshake": "最后握手",
+      "test": "测试连接",
+      "download": "下载配置",
+      "delete": "删除"
+    },
+    "addModal": {
+      "title": "添加对等站点",
+      "name": "站点名称",
+      "description": "描述",
+      "publicIP": "公网IP地址",
+      "publicKey": "对方公钥",
+      "allowedIPs": "允许的IP段 (CIDR)",
+      "keepalive": "持久保活 (秒)",
+      "cancel": "取消",
+      "submit": "添加站点"
+    }
   },
   "architecture": {
     "title": "企业级网络隔离架构",
