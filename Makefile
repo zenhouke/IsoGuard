@@ -1,58 +1,110 @@
 # IsoGuard Makefile
 
-BINARY_NAME=isoguard
-BUILD_DIR=bin
+BUILD_DIR = bin
 
-.PHONY: all build run test clean docker-build docker-run help
+.PHONY: all build build-server build-client \
+        build-client-linux build-client-darwin build-client-windows \
+        run test clean docker-build docker-run help
 
-# Default target
 all: build
 
 help:
 	@echo "IsoGuard Build Tools"
 	@echo ""
-	@echo "Usage:"
-	@echo "  make build         - Build the application"
-	@echo "  make run           - Run the application locally"
-	@echo "  make test          - Run all tests"
-	@echo "  make docker-build  - Build docker image"
-	@echo "  make docker-run    - Run application using docker-compose"
-	@echo "  make clean         - Clean build artifacts"
+	@echo "Server:"
+	@echo "  make build-server              - Build server binary (linux/amd64)"
+	@echo "  make run                       - Build and run server locally"
+	@echo ""
+	@echo "Client:"
+	@echo "  make build-client              - Build client for current platform"
+	@echo "  make build-client-linux        - Cross-compile: linux/amd64"
+	@echo "  make build-client-darwin       - Cross-compile: darwin/amd64"
+	@echo "  make build-client-darwin-arm   - Cross-compile: darwin/arm64 (Apple Silicon)"
+	@echo "  make build-client-windows      - Cross-compile: windows/amd64"
+	@echo ""
+	@echo "Other:"
+	@echo "  make test                      - Run all tests"
+	@echo "  make clean                     - Remove build artifacts"
+	@echo "  make docker-build              - Build Docker image (server)"
+	@echo "  make docker-run                - Run server via docker-compose"
 
-# Build the application
-build:
-	@echo "Building IsoGuard..."
+# ── Server ────────────────────────────────────────────────────────────────────
+
+build: build-server
+
+build-server:
+	@echo "Building IsoGuard server..."
 	@mkdir -p $(BUILD_DIR)
-	@go build -o $(BUILD_DIR)/$(BINARY_NAME) cmd/server/main.go
-	@echo "Done: $(BUILD_DIR)/$(BINARY_NAME)"
+	@go build -ldflags="-s -w" -o $(BUILD_DIR)/isoguard-server ./cmd/server
+	@echo "Done: $(BUILD_DIR)/isoguard-server"
 
-# Run the application
-run: build
-	@echo "Running IsoGuard..."
-	@./$(BUILD_DIR)/$(BINARY_NAME)
+run: build-server
+	@echo "Running IsoGuard server..."
+	@./$(BUILD_DIR)/isoguard-server
 
-# Run tests
+# ── Client ────────────────────────────────────────────────────────────────────
+
+build-client:
+	@echo "Building IsoGuard client (current platform)..."
+	@mkdir -p $(BUILD_DIR)
+	@go build -ldflags="-s -w" -o $(BUILD_DIR)/isoguard-client ./cmd/client
+	@echo "Done: $(BUILD_DIR)/isoguard-client"
+
+build-client-linux:
+	@echo "Building IsoGuard client: linux/amd64..."
+	@mkdir -p $(BUILD_DIR)
+	@GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" \
+		-o $(BUILD_DIR)/isoguard-client-linux-amd64 ./cmd/client
+	@echo "Done: $(BUILD_DIR)/isoguard-client-linux-amd64"
+
+build-client-darwin:
+	@echo "Building IsoGuard client: darwin/amd64..."
+	@mkdir -p $(BUILD_DIR)
+	@GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" \
+		-o $(BUILD_DIR)/isoguard-client-darwin-amd64 ./cmd/client
+	@echo "Done: $(BUILD_DIR)/isoguard-client-darwin-amd64"
+
+build-client-darwin-arm:
+	@echo "Building IsoGuard client: darwin/arm64 (Apple Silicon)..."
+	@mkdir -p $(BUILD_DIR)
+	@GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" \
+		-o $(BUILD_DIR)/isoguard-client-darwin-arm64 ./cmd/client
+	@echo "Done: $(BUILD_DIR)/isoguard-client-darwin-arm64"
+
+build-client-windows:
+	@echo "Building IsoGuard client: windows/amd64..."
+	@mkdir -p $(BUILD_DIR)
+	@GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" \
+		-o $(BUILD_DIR)/isoguard-client-windows-amd64.exe ./cmd/client
+	@echo "Done: $(BUILD_DIR)/isoguard-client-windows-amd64.exe"
+
+build-all-clients: build-client-linux build-client-darwin build-client-darwin-arm build-client-windows
+	@echo "All client binaries built in $(BUILD_DIR)/"
+
+# ── Tests & Cleanup ───────────────────────────────────────────────────────────
+
 test:
 	@echo "Running tests..."
 	@go test ./... -v
 
-# Clean build files
+vet:
+	@go vet ./...
+
 clean:
 	@echo "Cleaning up..."
 	@rm -rf $(BUILD_DIR)
 	@rm -f coverage.out coverage.html
 	@go clean -cache
 
-# Docker build
+# ── Docker ────────────────────────────────────────────────────────────────────
+
 docker-build:
-	@echo "Building Docker image..."
+	@echo "Building Docker image (server)..."
 	@docker build -t isoguard:latest .
 
-# Docker run
 docker-run:
-	@echo "Starting IsoGuard with docker-compose..."
+	@echo "Starting IsoGuard server with docker-compose..."
 	@docker-compose up -d
 
-# Show current status
 status:
 	@docker-compose ps

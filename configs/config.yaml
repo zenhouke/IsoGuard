@@ -1,29 +1,25 @@
-# IsoGuard Configuration
-
-# Server settings
 server:
-  port: 8080
-  mode: development # development, production
-  api_key: "isoguard_secret_token" # Change this in production!
+  registration_port: 8443
+  api_key: "test-api-key-12345"
+  public_ip: "127.0.0.1"    # 测试使用 localhost
+  tls_cert: ""
+  tls_key:  ""
+  tls_auto_dir: "/var/lib/isoguard/tls"
 
-# Persistence settings
-storage:
-  path: ./data/isoguard.json # Data file path
-  auto_save: true
-
-# Log settings
-log:
-  level: info # debug, info, warn, error
-  format: text # json, text
-
-# Network settings
 network:
-  wireguard_config_dir: /etc/wireguard
-  wireguard_binary: /usr/bin/wg
-  ip_pool_cidr: 10.0.0.0/8
+  wireguard_port: 51820
+  default_subnet: "10.10.1.0/24"
+  wireguard_config_dir: "/etc/wireguard"
+  dns_servers:
+    - "8.8.8.8"
+    - "1.1.1.1"
+  search_domains: []
+  mtu: 1420
+  keepalive: 25
 
-# Pre-defined groups
-groups:
-  - id: "default"
-    subnet: "10.10.1.0/24"
-    listen_port: 51820
+storage:
+  path: "/var/lib/isoguard/data.json"
+
+log:
+  level: "debug"
+  format: "text"

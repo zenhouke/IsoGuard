@@ -1,0 +1,69 @@
+# IsoGuard 服务端配置文件
+# 支持通过环境变量覆盖，前缀: ISOGUARD_
+# 例: ISOGUARD_SERVER_API_KEY=mykey
+
+server:
+  # 注册服务监听端口（TLS）
+  # 客户端通过此端口完成注册和配置下发
+  # 防火墙需开放: TCP 8443
+  registration_port: 8443
+
+  # 预共享 API Key（客户端注册时需携带）
+  # 生产环境请务必修改为随机强密码
+  api_key: "isoguard-change-me-in-production"
+
+  # 服务端公网 IP
+  # 留空则启动时自动检测（通过 ipecho.net 等服务）
+  # 建议在 NAT 环境下手动指定
+  public_ip: ""
+
+  # TLS 证书路径（PEM 格式）
+  # 留空则自动生成自签名证书（存放于 tls_auto_dir）
+  tls_cert: ""
+  tls_key: ""
+
+  # 自签名证书存放目录（tls_cert 和 tls_key 均为空时生效）
+  tls_auto_dir: "/var/lib/isoguard/tls"
+
+network:
+  # WireGuard 数据面 UDP 基础端口
+  # 多个网络组时端口自动递增：51820, 51821, 51822, ...
+  # 防火墙需开放: UDP 51820+
+  wireguard_port: 51820
+
+  # 默认虚拟网段（所有网络组共用此配置，暂不支持自定义）
+  default_subnet: "10.10.1.0/24"
+
+  # WireGuard 内核配置目录
+  wireguard_config_dir: "/etc/wireguard"
+
+  # 下发给客户端的 DNS 服务器
+  # 客户端本地 DNS 进程将使用这些服务器处理 VPN 域名查询
+  dns_servers:
+    - "8.8.8.8"
+    - "1.1.1.1"
+
+  # 下发给客户端的 DNS 搜索域（split-DNS 匹配规则）
+  # 匹配这些后缀的域名将通过 VPN DNS 解析
+  search_domains: []
+  # search_domains:
+  #   - "vpn.internal"
+  #   - "corp.example.com"
+
+  # WireGuard 接口 MTU（下发给客户端）
+  mtu: 1420
+
+  # PersistentKeepalive 秒数（下发给客户端）
+  # 用于 NAT 穿透和保活
+  keepalive: 25
+
+storage:
+  # 持久化数据文件路径（JSON）
+  # 存储网络组和节点信息，服务重启后自动恢复
+  path: "/var/lib/isoguard/data.json"
+
+log:
+  # 日志级别: debug | info | warn | error
+  level: "info"
+  # 日志格式: json | text
+  format: "json"
