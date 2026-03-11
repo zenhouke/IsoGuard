@@ -11,6 +11,7 @@ import (
 	"github.com/vishvananda/netlink"
 	"github.com/vishvananda/netns"
 	"go.uber.org/zap"
+	"golang.org/x/sys/unix"
 )
 
 // GetVethPair 获取veth对信息
@@ -614,7 +615,7 @@ func (vm *vethManager) getInterfaceStatus(interfaceName, namespace string) *Inte
 		}
 
 		// 获取IP地址
-		addrs, err := netlink.AddrList(link, netlink.FAMILY_ALL)
+		addrs, err := netlink.AddrList(link, unix.AF_UNSPEC)
 		if err == nil {
 			for _, addr := range addrs {
 				status.IPAddresses = append(status.IPAddresses, addr.IPNet.String())

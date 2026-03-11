@@ -10,6 +10,7 @@ import (
 
 	"github.com/vishvananda/netlink"
 	"go.uber.org/zap"
+	"golang.org/x/sys/unix"
 )
 
 // routeManager 路由管理器实现
@@ -801,7 +802,7 @@ func (rm *routeManager) buildNetlinkRule(rule *RuleConfig) (*netlink.Rule, error
 
 // discoverExistingRoutes 发现现有路由
 func (rm *routeManager) discoverExistingRoutes(ctx context.Context) error {
-	routes, err := netlink.RouteList(nil, netlink.FAMILY_ALL)
+	routes, err := netlink.RouteList(nil, unix.AF_UNSPEC)
 	if err != nil {
 		return fmt.Errorf("failed to list routes: %w", err)
 	}
@@ -860,7 +861,7 @@ func (rm *routeManager) discoverExistingRoutes(ctx context.Context) error {
 
 // discoverExistingRules 发现现有规则
 func (rm *routeManager) discoverExistingRules(ctx context.Context) error {
-	rules, err := netlink.RuleList(netlink.FAMILY_ALL)
+	rules, err := netlink.RuleList(unix.AF_UNSPEC)
 	if err != nil {
 		return fmt.Errorf("failed to list rules: %w", err)
 	}

@@ -1,33 +1,29 @@
-# WireGuard Manager 配置文件
+# IsoGuard Configuration
 
-# 服务器配置
+# Server settings
 server:
   port: 8080
-  mode: development  # development, production
+  mode: development # development, production
+  api_key: "isoguard_secret_token" # Change this in production!
 
-# 数据库配置
-database:
-  host: localhost
-  port: 5433
-  user: postgres
-  password: 123456
-  dbname: wg-manager
-  sslmode: disable
+# Persistence settings
+storage:
+  path: ./data/isoguard.json # Data file path
+  auto_save: true
 
-# Redis配置
-redis:
-  host: localhost
-  port: 6379
-  password: "123456"
-  db: 0
-
-# JWT配置
-jwt:
-  secret: "your-super-secret-jwt-key-change-this-in-production"
-  access_token_ttl: 3600    # 1小时
-  refresh_token_ttl: 604800 # 7天
-
-# 日志配置
+# Log settings
 log:
-  level: info  # debug, info, warn, error
-  format: json # json, text
+  level: info # debug, info, warn, error
+  format: text # json, text
+
+# Network settings
+network:
+  wireguard_config_dir: /etc/wireguard
+  wireguard_binary: /usr/bin/wg
+  ip_pool_cidr: 10.0.0.0/8
+
+# Pre-defined groups
+groups:
+  - id: "default"
+    subnet: "10.10.1.0/24"
+    listen_port: 51820

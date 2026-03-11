@@ -771,7 +771,7 @@ spec:
         node-role: wireguard-gateway # 只部署在特定节点
       containers:
       - name: wireguard
-        image: wg-manager:latest
+        image: isoguard:latest
         securityContext:
           privileged: true           # 需要特权模式操作netns
           capabilities:

@@ -9,43 +9,32 @@ import (
 
 // Config 应用配置结构
 type Config struct {
-	Server   ServerConfig   `mapstructure:"server"`
-	Database DatabaseConfig `mapstructure:"database"`
-	Redis    RedisConfig    `mapstructure:"redis"`
-	JWT      JWTConfig      `mapstructure:"jwt"`
-	Log      LogConfig      `mapstructure:"log"`
-	Network  NetworkConfig  `mapstructure:"network"`
+	Server  ServerConfig  `mapstructure:"server"`
+	Storage StorageConfig `mapstructure:"storage"`
+	Log     LogConfig     `mapstructure:"log"`
+	Network NetworkConfig `mapstructure:"network"`
+	Groups  []GroupConfig `mapstructure:"groups"`
+}
+
+// GroupConfig 预定义网络组配置
+type GroupConfig struct {
+	ID         string `mapstructure:"id"`
+	Subnet     string `mapstructure:"subnet"`
+	ListenPort int    `mapstructure:"listen_port"`
 }
 
 // ServerConfig 服务器配置
 type ServerConfig struct {
-	Port int    `mapstructure:"port"`
-	Mode string `mapstructure:"mode"`
+	Port   int    `mapstructure:"port"`
+	Mode   string `mapstructure:"mode"`
+	APIKey   string `mapstructure:"api_key"`   // 简单的静态 API Key
+	PublicIP string `mapstructure:"public_ip"` // 服务器公网 IP (用于下发 Endpoint)
 }
 
-// DatabaseConfig 数据库配置
-type DatabaseConfig struct {
-	Host     string `mapstructure:"host"`
-	Port     int    `mapstructure:"port"`
-	User     string `mapstructure:"user"`
-	Password string `mapstructure:"password"`
-	DBName   string `mapstructure:"dbname"`
-	SSLMode  string `mapstructure:"sslmode"`
-}
-
-// RedisConfig Redis配置
-type RedisConfig struct {
-	Host     string `mapstructure:"host"`
-	Port     int    `mapstructure:"port"`
-	Password string `mapstructure:"password"`
-	DB       int    `mapstructure:"db"`
-}
-
-// JWTConfig JWT配置
-type JWTConfig struct {
-	Secret          string `mapstructure:"secret"`
-	AccessTokenTTL  int    `mapstructure:"access_token_ttl"`
-	RefreshTokenTTL int    `mapstructure:"refresh_token_ttl"`
+// StorageConfig 持久化保存配置
+type StorageConfig struct {
+	Path     string `mapstructure:"path"`
+	AutoSave bool   `mapstructure:"auto_save"`
 }
 
 // LogConfig 日志配置
@@ -67,7 +56,7 @@ func Load() (*Config, error) {
 	viper.SetConfigType("yaml")
 	viper.AddConfigPath(".")
 	viper.AddConfigPath("./configs")
-	viper.AddConfigPath("/etc/wg-manager")
+	viper.AddConfigPath("/etc/isoguard")
 
 	// 设置默认值
 	setDefaults()
@@ -97,43 +86,18 @@ func setDefaults() {
 	// 服务器默认配置
 	viper.SetDefault("server.port", 8080)
 	viper.SetDefault("server.mode", "development")
+	viper.SetDefault("server.api_key", "isoguard_secret_token") // 默认安全 Token
 
-	// 数据库默认配置
-	viper.SetDefault("database.host", "localhost")
-	viper.SetDefault("database.port", 5432)
-	viper.SetDefault("database.user", "postgres")
-	viper.SetDefault("database.password", "")
-	viper.SetDefault("database.dbname", "wg_manager")
-	viper.SetDefault("database.sslmode", "disable")
-
-	// Redis默认配置
-	viper.SetDefault("redis.host", "localhost")
-	viper.SetDefault("redis.port", 6379)
-	viper.SetDefault("redis.password", "")
-	viper.SetDefault("redis.db", 0)
-
-	// JWT默认配置
-	viper.SetDefault("jwt.secret", "your-secret-key")
-	viper.SetDefault("jwt.access_token_ttl", 3600)    // 1小时
-	viper.SetDefault("jwt.refresh_token_ttl", 604800) // 7天
+	// 存储默认配置
+	viper.SetDefault("storage.path", "./data/isoguard.json")
+	viper.SetDefault("storage.auto_save", true)
 
 	// 日志默认配置
 	viper.SetDefault("log.level", "info")
-	viper.SetDefault("log.format", "json")
+	viper.SetDefault("log.format", "text")
 
 	// 网络默认配置
 	viper.SetDefault("network.wireguard_config_dir", "/etc/wireguard")
 	viper.SetDefault("network.wireguard_binary", "/usr/bin/wg")
 	viper.SetDefault("network.ip_pool_cidr", "10.0.0.0/8")
-}
-
-// GetDSN 获取数据库连接字符串
-func (d *DatabaseConfig) GetDSN() string {
-	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
-		d.Host, d.Port, d.User, d.Password, d.DBName, d.SSLMode)
-}
-
-// GetRedisAddr 获取Redis地址
-func (r *RedisConfig) GetRedisAddr() string {
-	return fmt.Sprintf("%s:%d", r.Host, r.Port)
 }
