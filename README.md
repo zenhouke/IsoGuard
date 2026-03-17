@@ -98,8 +98,8 @@ sudo docker-compose up -d
 
 ## 📖 Documentation
 
--   [Architecture Deep Dive (ZH)](./docs/zh/netns-isolation-architecture.md)
--   [Testing Guide (ZH)](./docs/zh/isoguard_test_guide.md)
+-   [Architecture Deep Dive](./docs/en/netns-isolation-architecture.md)
+-   [Testing Guide](./docs/en/isoguard_test_guide.md)
 
 ## 📄 License
 This project is licensed under the [Apache License 2.0](LICENSE).
