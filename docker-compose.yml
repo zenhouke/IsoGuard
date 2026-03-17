@@ -1,0 +1,24 @@
+services:
+  isoguard-server:
+    build: .
+    image: isoguard:latest
+    container_name: isoguard-server
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+    volumes:
+      # Server configuration
+      - ./configs/server.yaml:/etc/isoguard/server.yaml:ro
+      
+      # Persistence for JSON data and IPAM state
+      - isoguard-data:/var/lib/isoguard
+      
+      # Mount netns run directory to the host so namespaces are visible/persistent
+      - /var/run/netns:/var/run/netns:shared
+      
+      # Mount host kernel modules so WireGuard can be loaded if needed
+      - /lib/modules:/lib/modules:ro
+
+volumes:
+  isoguard-data:
+    driver: local
