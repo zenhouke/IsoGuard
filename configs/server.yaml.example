@@ -1,0 +1,69 @@
+# IsoGuard server configuration file
+# Supports environment variable override, prefix: ISOGUARD_
+# Example: ISOGUARD_SERVER_API_KEY=mykey
+
+server:
+  # Registration service listening port (TLS)
+  # Clients use this port for registration and config distribution
+  # Firewall needs to allow: TCP 8443
+  registration_port: 8443
+
+  # Pre-shared API Key (required for client registration)
+  # Must be changed to a random strong password in production
+  api_key: "isoguard-change-me-in-production"
+
+  # Server public IP
+  # If empty, auto-detect at startup (via ipecho.net etc.)
+  # Recommended to manually specify in NAT environments
+  public_ip: ""
+
+  # TLS certificate path (PEM format)
+  # If empty, auto-generate self-signed certificate (stored in tls_auto_dir)
+  tls_cert: ""
+  tls_key: ""
+
+  # Self-signed certificate storage directory (effective when both tls_cert and tls_key are empty)
+  tls_auto_dir: "/var/lib/isoguard/tls"
+
+network:
+  # WireGuard data plane UDP base port
+  # Multiple network groups auto-increment ports: 51820, 51821, 51822, ...
+  # Firewall needs to allow: UDP 51820+
+  wireguard_port: 51820
+
+  # Default virtual network segment (shared by all network groups, customization not supported yet)
+  default_subnet: "10.10.1.0/24"
+
+  # WireGuard kernel config directory
+  wireguard_config_dir: "/etc/wireguard"
+
+  # DNS servers to distribute to clients
+  # Client local DNS processes will use these servers for VPN domain queries
+  dns_servers:
+    - "8.8.8.8"
+    - "1.1.1.1"
+
+  # DNS search domains to distribute to clients (split-DNS matching rules)
+  # Domains matching these suffixes will be resolved via VPN DNS
+  search_domains: []
+  # search_domains:
+  #   - "vpn.internal"
+  #   - "corp.example.com"
+
+  # WireGuard interface MTU (distributed to clients)
+  mtu: 1420
+
+  # PersistentKeepalive seconds (distributed to clients)
+  # Used for NAT traversal and keepalive
+  keepalive: 25
+
+storage:
+  # Persistent data file path (JSON)
+  # Stores network group and node info, auto-restored after server restart
+  path: "/var/lib/isoguard/data.json"
+
+log:
+  # Log level: debug | info | warn | error
+  level: "info"
+  # Log format: json | text
+  format: "json"

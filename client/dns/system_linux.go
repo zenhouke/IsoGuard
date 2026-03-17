@@ -1,5 +1,3 @@
-//go:build linux
-
 package dns
 
 import (
@@ -13,14 +11,12 @@ import (
 const resolvConf = "/etc/resolv.conf"
 const resolvConfBackup = "/etc/resolv.conf.isoguard.bak"
 
-// readSystemDNS 从 /etc/resolv.conf 读取当前 DNS 服务器列表
 func readSystemDNS() ([]string, error) {
 	f, err := os.Open(resolvConf)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-
 	var servers []string
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
@@ -40,21 +36,17 @@ func readSystemDNS() ([]string, error) {
 	return servers, scanner.Err()
 }
 
-// setSystemDNS 将 /etc/resolv.conf 中的 nameserver 替换为指定 IP（通常是 127.0.0.1）
-// 操作前备份原始文件到 /etc/resolv.conf.isoguard.bak
 func setSystemDNS(dnsIP string) error {
-	// 读取原始内容
+
 	content, err := os.ReadFile(resolvConf)
 	if err != nil {
 		return fmt.Errorf("read %s: %w", resolvConf, err)
 	}
 
-	// 备份原始文件
 	if err := os.WriteFile(resolvConfBackup, content, 0644); err != nil {
 		return fmt.Errorf("backup %s: %w", resolvConf, err)
 	}
 
-	// 构建新的 resolv.conf（替换所有 nameserver 行）
 	var newLines []string
 	scanner := bufio.NewScanner(strings.NewReader(string(content)))
 	replaced := false
@@ -65,7 +57,7 @@ func setSystemDNS(dnsIP string) error {
 				newLines = append(newLines, "nameserver "+dnsIP)
 				replaced = true
 			}
-			// 跳过原有 nameserver 行
+
 			continue
 		}
 		newLines = append(newLines, line)
@@ -73,22 +65,38 @@ func setSystemDNS(dnsIP string) error {
 	if !replaced {
 		newLines = append(newLines, "nameserver "+dnsIP)
 	}
-
 	newContent := strings.Join(newLines, "\n") + "\n"
 	return os.WriteFile(resolvConf, []byte(newContent), 0644)
 }
 
-// restoreSystemDNS 从备份恢复 /etc/resolv.conf
-func restoreSystemDNS(_ []string) error {
-	if _, err := os.Stat(resolvConfBackup); os.IsNotExist(err) {
-		return nil // 无备份，跳过
+func restoreSystemDNS(original []string) error {
+	if _, err := os.Stat(resolvConfBackup); err == nil {
+		backup, readErr := os.ReadFile(resolvConfBackup)
+		if readErr != nil {
+			return fmt.Errorf("read backup: %w", readErr)
+		}
+		if writeErr := os.WriteFile(resolvConf, backup, 0644); writeErr != nil {
+			return fmt.Errorf("restore %s: %w", resolvConf, writeErr)
+		}
+		return os.Remove(resolvConfBackup)
 	}
-	backup, err := os.ReadFile(resolvConfBackup)
-	if err != nil {
-		return fmt.Errorf("read backup: %w", err)
+
+	var lines []string
+	for _, addr := range original {
+		host, _, err := net.SplitHostPort(addr)
+		if err != nil {
+			host = addr
+		}
+		if ip := net.ParseIP(host); ip != nil {
+			lines = append(lines, "nameserver "+host)
+		}
 	}
-	if err := os.WriteFile(resolvConf, backup, 0644); err != nil {
-		return fmt.Errorf("restore %s: %w", resolvConf, err)
+	if len(lines) == 0 {
+		return nil
 	}
-	return os.Remove(resolvConfBackup)
+	content := strings.Join(lines, "\n") + "\n"
+	if err := os.WriteFile(resolvConf, []byte(content), 0644); err != nil {
+		return fmt.Errorf("restore %s from passed servers: %w", resolvConf, err)
+	}
+	return nil
 }

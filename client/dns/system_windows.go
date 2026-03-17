@@ -1,5 +1,3 @@
-//go:build windows
-
 package dns
 
 import (
@@ -9,18 +7,16 @@ import (
 	"strings"
 )
 
-// readSystemDNS 通过 netsh 读取 Windows 当前 DNS 配置
 func readSystemDNS() ([]string, error) {
 	out, err := exec.Command("netsh", "interface", "ip", "show", "dns").Output()
 	if err != nil {
 		return nil, fmt.Errorf("netsh show dns: %w", err)
 	}
-
 	var servers []string
 	seen := make(map[string]bool)
 	for _, line := range strings.Split(string(out), "\n") {
 		line = strings.TrimSpace(line)
-		// 格式: "DNS Servers:  8.8.8.8" 或续行 "              1.1.1.1"
+
 		var ip string
 		if strings.Contains(line, "DNS Servers") {
 			parts := strings.SplitN(line, ":", 2)
@@ -38,8 +34,6 @@ func readSystemDNS() ([]string, error) {
 	return servers, nil
 }
 
-// setSystemDNS 通过 netsh 将 DNS 设置为指定 IP（127.0.0.1）
-// 注意：Windows 上需要指定网络接口名称
 func setSystemDNS(dnsIP string) error {
 	iface, err := primaryInterface()
 	if err != nil {
@@ -53,14 +47,13 @@ func setSystemDNS(dnsIP string) error {
 	return nil
 }
 
-// restoreSystemDNS 恢复 DNS 为 DHCP 自动获取
 func restoreSystemDNS(original []string) error {
 	iface, err := primaryInterface()
 	if err != nil {
 		return err
 	}
 	if len(original) == 0 {
-		// 恢复为 DHCP
+
 		out, err := exec.Command("netsh", "interface", "ip", "set", "dns",
 			"name="+iface, "dhcp").CombinedOutput()
 		if err != nil {
@@ -68,14 +61,14 @@ func restoreSystemDNS(original []string) error {
 		}
 		return nil
 	}
-	// 恢复为原始 DNS
+
 	h, _, _ := net.SplitHostPort(original[0])
 	out, err := exec.Command("netsh", "interface", "ip", "set", "dns",
 		"name="+iface, "static", h, "primary").CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("netsh restore dns: %w\n%s", err, out)
 	}
-	// 添加其余 DNS 服务器
+
 	for i, addr := range original[1:] {
 		h, _, _ := net.SplitHostPort(addr)
 		_ = exec.Command("netsh", "interface", "ip", "add", "dns",
@@ -84,20 +77,14 @@ func restoreSystemDNS(original []string) error {
 	return nil
 }
 
-// primaryInterface 获取主要网络接口名称
 func primaryInterface() (string, error) {
-	out, err := exec.Command("netsh", "interface", "show", "interface").Output()
-	if err != nil {
-		return "", fmt.Errorf("netsh show interface: %w", err)
-	}
-	for _, line := range strings.Split(string(out), "\n") {
-		line = strings.TrimSpace(line)
-		if strings.Contains(line, "Connected") && strings.Contains(line, "Dedicated") {
-			fields := strings.Fields(line)
-			if len(fields) >= 4 {
-				return strings.Join(fields[3:], " "), nil
-			}
+	out, err := exec.Command("powershell", "-NoProfile", "-Command",
+		"$route = Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric, InterfaceMetric | Select-Object -First 1; if ($null -eq $route) { exit 1 }; $adapter = Get-NetAdapter -InterfaceIndex $route.ifIndex; if ($null -eq $adapter) { exit 1 }; Write-Output $adapter.Name").Output()
+	if err == nil {
+		name := strings.TrimSpace(string(out))
+		if name != "" {
+			return name, nil
 		}
 	}
-	return "Ethernet", nil // 兜底
+	return "Ethernet", nil
 }

@@ -1,29 +1,29 @@
-# IsoGuard 客户端配置文件
-# 默认路径: ~/.config/isoguard/client.conf
-# 使用: sudo isoguard-client --config /path/to/client.conf
+# IsoGuard client configuration file
+# Default path: ~/.config/isoguard/client.conf
+# Usage: sudo isoguard-client --config /path/to/client.conf
 
 [server]
-# 服务端注册端点（TLS），格式: "host:port"
-# 从服务端管理员处获取
+# Server registration endpoint (TLS), format: "host:port"
+# Obtain from server administrator
 endpoint = "YOUR_SERVER_IP:8443"
 
-# 预共享 API Key（与服务端 api_key 配置一致）
+# Pre-shared API key (same as server api_key configuration)
 api_key = "your-api-key-here"
 
-# 加入的网络组（留空则默认 "default"）
+# Network group to join (empty defaults to "default")
 group = "default"
 
-# 服务端 TLS 证书指纹（SHA-256，冒号分隔十六进制）
-# 从服务端启动日志中复制 "TLS certificate fingerprint" 那一行的值
-# 留空则使用系统 CA 验证（适用于 Let's Encrypt 等受信任证书）
+# Server TLS certificate fingerprint (SHA-256, colon-separated hex)
+# Copy value from server startup log "TLS certificate fingerprint" line
+# Empty uses system CA verification (for Let's Encrypt etc.)
 cert_fingerprint = ""
 
 [client]
-# 节点显示名称（显示在服务端节点列表中，留空则自动使用主机名）
+# Node display name (shown in server node list, empty uses hostname automatically)
 name = "my-laptop"
 
-# 客户端状态目录（存放私钥等持久化数据，建议使用默认值）
+# Client state directory (stores private key etc., recommend using default)
 state_dir = "~/.config/isoguard"
 
-# WireGuard 接口名（Linux 上为网卡名，macOS/Windows 自动命名）
+# WireGuard interface name (Linux is interface name, macOS/Windows auto-named)
 interface_name = "wg-isoguard"

@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// TestConstants 测试常量定义
 func TestConstants(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -19,7 +18,6 @@ func TestConstants(t *testing.T) {
 		{"DefaultMetricsInterval", DefaultMetricsInterval, 30 * time.Second},
 		{"DefaultEventBufferSize", DefaultEventBufferSize, 1000},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.value != tt.expected {
@@ -28,32 +26,26 @@ func TestConstants(t *testing.T) {
 		})
 	}
 }
-
-// TestRouteType 测试路由类型枚举
 func TestRouteType(t *testing.T) {
 	tests := []struct {
 		routeType RouteType
 		name      string
 	}{
-		{RouteTypeUnicast, "单播路由"},
-		{RouteTypeLocal, "本地路由"},
-		{RouteTypeBroadcast, "广播路由"},
-		{RouteTypeMulticast, "多播路由"},
-		{RouteTypeBlackhole, "黑洞路由"},
-		{RouteTypeUnreachable, "不可达路由"},
-		{RouteTypeProhibit, "禁止路由"},
-		{RouteTypeThrow, "抛出路由"},
+		{RouteTypeUnicast, "unicast"},
+		{RouteTypeLocal, "local"},
+		{RouteTypeBroadcast, "broadcast"},
+		{RouteTypeMulticast, "multicast"},
+		{RouteTypeBlackhole, "blackhole"},
+		{RouteTypeUnreachable, "unreachable"},
+		{RouteTypeProhibit, "prohibit"},
+		{RouteTypeThrow, "throw"},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// 测试类型转换
 			netlinkType := RouteTypeToNetlink(tt.routeType)
 			if netlinkType <= 0 {
-				t.Errorf("RouteTypeToNetlink(%v) = %d, 应该 > 0", tt.routeType, netlinkType)
+				t.Errorf("RouteTypeToNetlink(%v) = %d, should > 0", tt.routeType, netlinkType)
 			}
-
-			// 测试反向转换
 			convertedType := NetlinkToRouteType(netlinkType)
 			if convertedType != tt.routeType {
 				t.Errorf("NetlinkToRouteType(%d) = %v, want %v", netlinkType, convertedType, tt.routeType)
@@ -61,8 +53,6 @@ func TestRouteType(t *testing.T) {
 		})
 	}
 }
-
-// TestRouteState 测试路由状态枚举
 func TestRouteState(t *testing.T) {
 	states := []RouteState{
 		RouteStateActive,
@@ -70,17 +60,14 @@ func TestRouteState(t *testing.T) {
 		RouteStatePending,
 		RouteStateError,
 	}
-
 	for _, state := range states {
 		t.Run(string(state), func(t *testing.T) {
 			if state == "" {
-				t.Errorf("状态不能为空")
+				t.Errorf("state cannot be empty")
 			}
 		})
 	}
 }
-
-// TestRuleAction 测试规则动作枚举
 func TestRuleAction(t *testing.T) {
 	actions := []RuleAction{
 		RuleActionToTable,
@@ -90,34 +77,28 @@ func TestRuleAction(t *testing.T) {
 		RuleActionProhibit,
 		RuleActionBlackhole,
 	}
-
 	for i, action := range actions {
 		t.Run("Action"+string(rune(i)), func(t *testing.T) {
 			if int(action) != i {
-				t.Errorf("动作 %d 的值应该是 %d", action, i)
+				t.Errorf("action %d value should be %d", action, i)
 			}
 		})
 	}
 }
-
-// TestRuleState 测试规则状态枚举
 func TestRuleState(t *testing.T) {
 	states := []RuleState{
 		RuleStateActive,
 		RuleStateInactive,
 		RuleStateError,
 	}
-
 	for _, state := range states {
 		t.Run(string(state), func(t *testing.T) {
 			if state == "" {
-				t.Errorf("规则状态不能为空")
+				t.Errorf("rule state cannot be empty")
 			}
 		})
 	}
 }
-
-// TestEventType 测试事件类型枚举
 func TestEventType(t *testing.T) {
 	events := []EventType{
 		EventRouteAdded,
@@ -132,17 +113,14 @@ func TestEventType(t *testing.T) {
 		EventNATDisabled,
 		EventError,
 	}
-
 	for _, event := range events {
 		t.Run(string(event), func(t *testing.T) {
 			if event == "" {
-				t.Errorf("事件类型不能为空")
+				t.Errorf("event type cannot be empty")
 			}
 		})
 	}
 }
-
-// TestErrorCode 测试错误代码枚举
 func TestErrorCode(t *testing.T) {
 	codes := []ErrorCode{
 		ErrRouteNotFound,
@@ -156,17 +134,14 @@ func TestErrorCode(t *testing.T) {
 		ErrSystemError,
 		ErrNetworkError,
 	}
-
 	for _, code := range codes {
 		t.Run(string(code), func(t *testing.T) {
 			if code == "" {
-				t.Errorf("错误代码不能为空")
+				t.Errorf("error code cannot be empty")
 			}
 		})
 	}
 }
-
-// TestParseDestination 测试目标地址解析
 func TestParseDestination(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -175,65 +150,59 @@ func TestParseDestination(t *testing.T) {
 		expectNil   bool
 	}{
 		{
-			name:      "默认路由 - default",
+			name:      "default route - default",
 			input:     "default",
 			expectNil: true,
 		},
 		{
-			name:      "默认路由 - 0.0.0.0/0",
+			name:      "default route - 0.0.0.0/0",
 			input:     "0.0.0.0/0",
 			expectNil: true,
 		},
 		{
-			name:      "默认路由 - ::/0",
+			name:      "default route - ::/0",
 			input:     "::/0",
 			expectNil: true,
 		},
 		{
-			name:  "有效的IPv4 CIDR",
+			name:  "valid IPv4 CIDR",
 			input: "192.168.1.0/24",
 		},
 		{
-			name:  "单个IPv4地址",
+			name:  "single IPv4 address",
 			input: "192.168.1.1",
 		},
 		{
-			name:        "无效的地址",
+			name:        "invalid address",
 			input:       "invalid-address",
 			expectError: true,
 		},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result, err := ParseDestination(tt.input)
-
 			if tt.expectError {
 				if err == nil {
-					t.Errorf("期望错误但没有返回错误")
+					t.Errorf("expected error but got nil")
 				}
 				return
 			}
-
 			if err != nil {
-				t.Errorf("不期望错误但返回了错误: %v", err)
+				t.Errorf("unexpected error: %v", err)
 				return
 			}
-
 			if tt.expectNil {
 				if result != nil {
-					t.Errorf("期望返回nil但返回了: %v", result)
+					t.Errorf("expected nil but got: %v", result)
 				}
 			} else {
 				if result == nil {
-					t.Errorf("期望返回网络但返回了nil")
+					t.Errorf("expected network but got nil")
 				}
 			}
 		})
 	}
 }
-
-// TestFormatDestination 测试目标地址格式化
 func TestFormatDestination(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -241,17 +210,16 @@ func TestFormatDestination(t *testing.T) {
 		expected string
 	}{
 		{
-			name:     "nil网络",
+			name:     "nil network",
 			input:    nil,
 			expected: "default",
 		},
 		{
-			name:     "IPv4网络",
+			name:     "IPv4 network",
 			input:    parseIPNet("192.168.1.0/24"),
 			expected: "192.168.1.0/24",
 		},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := FormatDestination(tt.input)
@@ -261,8 +229,6 @@ func TestFormatDestination(t *testing.T) {
 		})
 	}
 }
-
-// TestIsDefaultRoute 测试默认路由判断
 func TestIsDefaultRoute(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -270,22 +236,21 @@ func TestIsDefaultRoute(t *testing.T) {
 		expected bool
 	}{
 		{
-			name:     "nil网络",
+			name:     "nil network",
 			input:    nil,
 			expected: true,
 		},
 		{
-			name:     "IPv4默认路由",
+			name:     "IPv4 default route",
 			input:    parseIPNet("0.0.0.0/0"),
 			expected: true,
 		},
 		{
-			name:     "非默认IPv4路由",
+			name:     "non-default IPv4 route",
 			input:    parseIPNet("192.168.1.0/24"),
 			expected: false,
 		},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := IsDefaultRoute(tt.input)
@@ -295,8 +260,6 @@ func TestIsDefaultRoute(t *testing.T) {
 		})
 	}
 }
-
-// TestManagerOptionsStruct 测试管理器选项结构
 func TestManagerOptionsStruct(t *testing.T) {
 	options := &ManagerOptions{
 		DefaultTable:      100,
@@ -307,8 +270,6 @@ func TestManagerOptionsStruct(t *testing.T) {
 		LogLevel:          "debug",
 		LogFile:           "/var/log/routing.log",
 	}
-
-	// 验证字段值
 	if options.DefaultTable != 100 {
 		t.Errorf("DefaultTable = %d, want 100", options.DefaultTable)
 	}
@@ -328,8 +289,6 @@ func TestManagerOptionsStruct(t *testing.T) {
 		t.Errorf("LogLevel = %s, want debug", options.LogLevel)
 	}
 }
-
-// TestEventStruct 测试事件结构
 func TestEventStruct(t *testing.T) {
 	event := &Event{
 		Type:      EventRouteAdded,
@@ -338,31 +297,25 @@ func TestEventStruct(t *testing.T) {
 			"route": "192.168.1.0/24",
 			"table": 254,
 		},
-		Message: "路由已添加",
+		Message: "route added",
 	}
-
-	// 验证事件字段
 	if event.Type != EventRouteAdded {
 		t.Errorf("Type = %s, want %s", event.Type, EventRouteAdded)
 	}
 	if event.Message == "" {
-		t.Errorf("Message不能为空")
+		t.Errorf("Message cannot be empty")
 	}
 	if event.Data == nil {
-		t.Errorf("Data不能为空")
+		t.Errorf("Data cannot be empty")
 	}
-
-	// 验证Data字段的内容
 	if data, ok := event.Data.(map[string]interface{}); ok {
 		if route, exists := data["route"]; !exists || route != "192.168.1.0/24" {
 			t.Errorf("Data[route] = %v, want 192.168.1.0/24", route)
 		}
 	} else {
-		t.Errorf("Data类型转换失败")
+		t.Errorf("Data type conversion failed")
 	}
 }
-
-// TestErrorStruct 测试错误结构
 func TestErrorStruct(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -370,24 +323,23 @@ func TestErrorStruct(t *testing.T) {
 		expected string
 	}{
 		{
-			name: "简单错误",
+			name: "simple error",
 			err: &Error{
 				Code:    ErrRouteNotFound,
-				Message: "路由未找到",
+				Message: "route not found",
 			},
-			expected: "路由未找到",
+			expected: "route not found",
 		},
 		{
-			name: "带详细信息的错误",
+			name: "error with details",
 			err: &Error{
 				Code:    ErrInvalidDestination,
-				Message: "无效的目标地址",
-				Details: "地址格式不正确",
+				Message: "invalid destination",
+				Details: "address format is incorrect",
 			},
-			expected: "无效的目标地址: 地址格式不正确",
+			expected: "invalid destination: address format is incorrect",
 		},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := tt.err.Error()
@@ -397,8 +349,6 @@ func TestErrorStruct(t *testing.T) {
 		})
 	}
 }
-
-// TestVethPairConfigStruct 测试Veth对配置结构
 func TestVethPairConfigStruct(t *testing.T) {
 	config := &VethPairConfig{
 		Name1: "veth0",
@@ -406,25 +356,19 @@ func TestVethPairConfigStruct(t *testing.T) {
 		IP1:   "192.168.1.1/24",
 		IP2:   "192.168.1.2/24",
 	}
-
-	// 验证基本字段
 	if config.Name1 != "veth0" {
 		t.Errorf("Name1 = %s, want veth0", config.Name1)
 	}
 	if config.Name2 != "veth1" {
 		t.Errorf("Name2 = %s, want veth1", config.Name2)
 	}
-
-	// 验证IP地址格式
 	if _, _, err := net.ParseCIDR(config.IP1); err != nil {
-		t.Errorf("IP1格式无效: %s", config.IP1)
+		t.Errorf("IP1 format invalid: %s", config.IP1)
 	}
 	if _, _, err := net.ParseCIDR(config.IP2); err != nil {
-		t.Errorf("IP2格式无效: %s", config.IP2)
+		t.Errorf("IP2 format invalid: %s", config.IP2)
 	}
 }
-
-// parseIPNet 解析IP网络（测试辅助函数）
 func parseIPNet(cidr string) *net.IPNet {
 	_, network, err := net.ParseCIDR(cidr)
 	if err != nil {
@@ -432,8 +376,6 @@ func parseIPNet(cidr string) *net.IPNet {
 	}
 	return network
 }
-
-// BenchmarkParseDestination 基准测试目标地址解析
 func BenchmarkParseDestination(b *testing.B) {
 	destinations := []string{
 		"default",
@@ -443,31 +385,27 @@ func BenchmarkParseDestination(b *testing.B) {
 		"172.16.0.0/12",
 		"192.168.1.1",
 	}
-
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		dest := destinations[i%len(destinations)]
 		_, err := ParseDestination(dest)
 		if err != nil && dest != "default" && dest != "0.0.0.0/0" {
-			b.Fatalf("解析失败: %v", err)
+			b.Fatalf("parse failed: %v", err)
 		}
 	}
 }
-
-// BenchmarkFormatDestination 基准测试目标地址格式化
 func BenchmarkFormatDestination(b *testing.B) {
 	networks := []*net.IPNet{
 		nil,
 		parseIPNet("192.168.1.0/24"),
 		parseIPNet("10.0.0.0/8"),
 	}
-
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		network := networks[i%len(networks)]
 		result := FormatDestination(network)
 		if result == "" {
-			b.Fatal("格式化结果为空")
+			b.Fatal("format destination result is empty")
 		}
 	}
 }

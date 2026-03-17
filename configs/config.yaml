@@ -1,7 +1,7 @@
 server:
   registration_port: 8443
   api_key: "test-api-key-12345"
-  public_ip: "127.0.0.1"    # 测试使用 localhost
+  public_ip: "192.168.137.12"    # LAN-reachable server address
   tls_cert: ""
   tls_key:  ""
   tls_auto_dir: "/var/lib/isoguard/tls"
