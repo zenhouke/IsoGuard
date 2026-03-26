@@ -109,26 +109,16 @@ Win + R → taskschd.msc
 
 ---
 
-# ⚠️ 如果没启动成功，优先检查
+### 问题RDP 连接问题
+```powershell
+# 1. 测试 Client B 到服务器的直接连通性（定位丢包在哪一跳）
+ping 10.10.1.1 -n 20
+# 2. 关闭 NLA（减少握手步骤）
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" -Name "UserAuthentication" -Value 0
 
-1. 路径是否存在：
+# 3. 使用 RDP 安全层代替 TLS（绕过 TLS 握手）
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" -Name "SecurityLayer" -Value 0
 
-   ```
-   D:\workspace\IsoGuard\main.exe
-   ```
-
-2. 参数是否正确（特别是 `--config`）
-
-3. 手动运行 BAT 是否 OK
-
----
-
-# 🚀 进阶（可选）
-
-如果你这个程序类似守护进程，我可以帮你升级成：
-
-* Windows 服务（更像 Linux daemon）
-* 崩溃自动拉起
-* 日志重定向
-
-只要说一声 👍
+# 4. 重启 RDP 服务使设置生效
+Restart-Service TermService -Force
+```
