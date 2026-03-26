@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"os/exec"
 	"strconv"
 	"strings"
 	"time"
@@ -47,6 +48,9 @@ func (o *Orchestrator) ensureGroupInfra(ctx context.Context, groupID string) (*m
 		if err := nsMgr.CreateNamespace(nsName); err != nil {
 			return nil, fmt.Errorf("create namespace %s: %w", nsName, err)
 		}
+	}
+	if err := enableForwardInNamespace(nsName); err != nil {
+		o.logger.Warn("Failed to enable IP forwarding in namespace", "ns", nsName, "error", err)
 	}
 
 	slot, err := o.allocateGroupSlot()
@@ -160,6 +164,10 @@ func (o *Orchestrator) ensureKernelSide(ctx context.Context, group *model.Group)
 		if err := nsMgr.CreateNamespace(group.Namespace); err != nil {
 			return fmt.Errorf("recreate namespace: %w", err)
 		}
+	}
+	if err := enableForwardInNamespace(group.Namespace); err != nil {
+		o.logger.Warn("Failed to enable IP forwarding in namespace during recovery",
+			"ns", group.Namespace, "error", err)
 	}
 
 	if _, err := o.wgManager.GetDevice(ctx, group.Interface); err != nil {
@@ -297,4 +305,39 @@ func groupSlotFromBridge(bridgeCIDR string) int {
 		return 0
 	}
 	return slot
+}
+
+func enableForwardInNamespace(nsName string) error {
+	out, err := exec.Command("ip", "netns", "exec", nsName,
+		"sysctl", "-w", "net.ipv4.ip_forward=1").CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("sysctl in ns %s: %w (%s)", nsName, err, strings.TrimSpace(string(out)))
+	}
+
+	if err := enableMSSClampInNamespace(nsName); err != nil {
+		return fmt.Errorf("mss clamp in ns %s: %w", nsName, err)
+	}
+	return nil
+}
+
+// enableMSSClampInNamespace adds iptables mangle rules inside the namespace
+// to clamp TCP MSS based on the path MTU, preventing large-packet drops in
+// double-hop WireGuard C2C scenarios.
+func enableMSSClampInNamespace(nsName string) error {
+	args := []string{
+		"netns", "exec", nsName,
+		"iptables", "-t", "mangle", "-C", "FORWARD",
+		"-p", "tcp", "--tcp-flags", "SYN,RST", "SYN",
+		"-j", "TCPMSS", "--clamp-mss-to-pmtu",
+	}
+	if err := exec.Command("ip", args...).Run(); err == nil {
+		return nil
+	}
+
+	args[6] = "-A"
+	out, err := exec.Command("ip", args...).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("iptables TCPMSS: %w (%s)", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }

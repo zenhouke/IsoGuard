@@ -14,7 +14,7 @@ network:
     - "8.8.8.8"
     - "1.1.1.1"
   search_domains: []
-  mtu: 1420
+  mtu: 1360
   keepalive: 25
 
 storage:

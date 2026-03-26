@@ -122,7 +122,19 @@ func (m *windowsManager) Setup(cfg *Config) error {
 			fmt.Sprintf("%s/%d", dst.IP.String(), ones),
 			cfg.InterfaceName)
 	}
+
+	setInterfacePrivate(cfg.InterfaceName)
+
 	return nil
+}
+
+func setInterfacePrivate(ifaceName string) {
+	if out, err := exec.Command("powershell", "-NoProfile", "-Command",
+		fmt.Sprintf(`Set-NetConnectionProfile -InterfaceAlias "%s" -NetworkCategory Private`, ifaceName),
+	).CombinedOutput(); err != nil {
+		fmt.Printf("[isoguard] Warning: could not set network profile to Private: %v (%s)\n",
+			err, strings.TrimSpace(string(out)))
+	}
 }
 
 func (m *windowsManager) Teardown() error {
