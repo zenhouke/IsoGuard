@@ -109,6 +109,14 @@ func (m *windowsManager) Setup(cfg *Config) error {
 		return fmt.Errorf("set IP address: %w", err)
 	}
 
+	if cfg.MTU > 0 {
+		if err := runNetsh("interface", "ipv4", "set", "subinterface",
+			cfg.InterfaceName, fmt.Sprintf("mtu=%d", cfg.MTU),
+			"store=persistent"); err != nil {
+			fmt.Printf("[isoguard] Warning: failed to set MTU %d: %v\n", cfg.MTU, err)
+		}
+	}
+
 	for _, cidr := range cfg.AllowedIPs {
 		_, dst, err := net.ParseCIDR(cidr)
 		if err != nil {
