@@ -103,6 +103,9 @@ func (o *Orchestrator) ensureGroupInfra(ctx context.Context, groupID string) (*m
 		Address:    []string{gatewayIPCIDR(groupSubnet)},
 		MTU:        o.cfg.Network.MTU,
 	}
+	// #region agent log
+	fmt.Printf("[debug-92baff] ensureGroupInfra: creating WG device %s in ns %s with MTU=%d\n", ifaceName, nsName, o.cfg.Network.MTU)
+	// #endregion
 	if _, err := o.wgManager.CreateDevice(ctx, wgCfg); err != nil {
 		return nil, fmt.Errorf("create WireGuard device %s: %w", ifaceName, err)
 	}
@@ -179,10 +182,20 @@ func (o *Orchestrator) ensureKernelSide(ctx context.Context, group *model.Group)
 			Address:    []string{gatewayIPCIDR(group.Subnet)},
 			MTU:        o.cfg.Network.MTU,
 		}
+		// #region agent log
+		fmt.Printf("[debug-92baff] ensureKernelSide: recreating WG %s in ns %s with MTU=%d\n", group.Interface, group.Namespace, o.cfg.Network.MTU)
+		// #endregion
 		if _, err := o.wgManager.CreateDevice(ctx, wgCfg); err != nil {
 			return fmt.Errorf("recreate WireGuard device: %w", err)
 		}
 		o.logger.Info("WireGuard device recreated after restart", "interface", group.Interface)
+	} else {
+		// #region agent log
+		fmt.Printf("[debug-92baff] ensureKernelSide: WG %s ALREADY EXISTS (may have old MTU!)\n", group.Interface)
+		if mtuOut, mtuErr := exec.Command("ip", "netns", "exec", group.Namespace, "ip", "link", "show", group.Interface).CombinedOutput(); mtuErr == nil {
+			fmt.Printf("[debug-92baff] current WG interface state: %s\n", strings.TrimSpace(string(mtuOut)))
+		}
+		// #endregion
 	}
 
 	netID := utils.GroupNetworkIDFromInterface(group.Interface, group.ID)
@@ -313,10 +326,19 @@ func enableForwardInNamespace(nsName string) error {
 	if err != nil {
 		return fmt.Errorf("sysctl in ns %s: %w (%s)", nsName, err, strings.TrimSpace(string(out)))
 	}
+	// #region agent log
+	fmt.Printf("[debug-92baff] ip_forward enabled in ns %s\n", nsName)
+	// #endregion
 
 	if err := enableMSSClampInNamespace(nsName); err != nil {
+		// #region agent log
+		fmt.Printf("[debug-92baff] MSS clamp FAILED in ns %s: %v\n", nsName, err)
+		// #endregion
 		return fmt.Errorf("mss clamp in ns %s: %w", nsName, err)
 	}
+	// #region agent log
+	fmt.Printf("[debug-92baff] MSS clamp OK in ns %s\n", nsName)
+	// #endregion
 	return nil
 }
 

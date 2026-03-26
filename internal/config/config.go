@@ -105,7 +105,7 @@ func setDefaults() {
 	viper.SetDefault("network.wireguard_config_dir", "/etc/wireguard")
 	viper.SetDefault("network.dns_servers", []string{"8.8.8.8", "1.1.1.1"})
 	viper.SetDefault("network.search_domains", []string{})
-	viper.SetDefault("network.mtu", 1360)
+	viper.SetDefault("network.mtu", 1280)
 	viper.SetDefault("network.keepalive", 25)
 
 	// Storage defaults
