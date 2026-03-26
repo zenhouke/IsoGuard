@@ -22,9 +22,10 @@ import (
 const (
 	clientVersion = "1.0.0"
 
-	maxBackoff = 60 * time.Second
-
-	healthCheckInterval = 30 * time.Second
+	maxBackoff          = 60 * time.Second
+	healthCheckInterval = 10 * time.Second
+	handshakeTimeout    = 30 * time.Second
+	disconnectConfirm   = 3
 )
 
 type Agent struct {
@@ -79,7 +80,6 @@ func (a *Agent) Run(ctx context.Context) error {
 				return a.shutdown()
 			case <-time.After(backoff):
 			}
-
 			backoff = time.Duration(math.Min(float64(backoff*2), float64(maxBackoff)))
 		}
 
@@ -92,8 +92,6 @@ func (a *Agent) Run(ctx context.Context) error {
 		fmt.Printf("[isoguard] Registered: VirtualIP=%s Endpoint=%s\n",
 			serverCfg.VirtualIP, serverCfg.ServerEndpoint)
 
-		backoff = time.Second
-
 		tunCfg := &tunnel.Config{
 			PrivateKey:      a.keyPair.PrivateKey,
 			ServerPublicKey: serverCfg.ServerPublicKey,
@@ -104,6 +102,8 @@ func (a *Agent) Run(ctx context.Context) error {
 			MTU:             serverCfg.MTU,
 			Keepalive:       serverCfg.Keepalive,
 		}
+
+		_ = a.tunnelMgr.Teardown()
 		if err := a.tunnelMgr.Setup(tunCfg); err != nil {
 			fmt.Printf("[isoguard] Tunnel setup failed: %v\n", err)
 			continue
@@ -112,7 +112,6 @@ func (a *Agent) Run(ctx context.Context) error {
 
 		a.dnsMgr = dns.NewManager(serverCfg.DNSServers, serverCfg.SearchDomains)
 		if err := a.dnsMgr.Start(); err != nil {
-
 			fmt.Printf("[isoguard] DNS proxy failed (VPN still active): %v\n", err)
 		} else {
 			fmt.Printf("[isoguard] DNS proxy started (split-DNS: %v)\n", serverCfg.SearchDomains)
@@ -122,15 +121,17 @@ func (a *Agent) Run(ctx context.Context) error {
 
 		if a.dnsMgr != nil {
 			_ = a.dnsMgr.Stop()
+			a.dnsMgr = nil
 		}
 		if !disconnected {
-
 			return a.shutdown()
 		}
 		if err := a.tunnelMgr.Teardown(); err != nil {
 			fmt.Printf("[isoguard] Teardown warning before reconnect: %v\n", err)
 		}
 		fmt.Printf("[isoguard] Tunnel disconnected, will reconnect...\n")
+		backoff = time.Second
+		attempt = 0
 	}
 }
 
@@ -170,9 +171,9 @@ func (a *Agent) register(ctx context.Context) (*protocol.RegisterResponse, error
 }
 
 func (a *Agent) waitForDisconnect(ctx context.Context) bool {
-
 	fmt.Printf("[isoguard] Waiting for WireGuard handshake...\n")
-	deadline := time.Now().Add(30 * time.Second)
+	deadline := time.Now().Add(handshakeTimeout)
+	handshakeOK := false
 	for time.Now().Before(deadline) {
 		select {
 		case <-ctx.Done():
@@ -181,10 +182,16 @@ func (a *Agent) waitForDisconnect(ctx context.Context) bool {
 		}
 		if a.tunnelMgr.IsAlive() {
 			fmt.Printf("[isoguard] Handshake successful, VPN is active!\n")
+			handshakeOK = true
 			break
 		}
 	}
+	if !handshakeOK {
+		fmt.Printf("[isoguard] Handshake timed out after %s, will reconnect\n", handshakeTimeout)
+		return true
+	}
 
+	failCount := 0
 	ticker := time.NewTicker(healthCheckInterval)
 	defer ticker.Stop()
 	for {
@@ -192,9 +199,16 @@ func (a *Agent) waitForDisconnect(ctx context.Context) bool {
 		case <-ctx.Done():
 			return false
 		case <-ticker.C:
-			if !a.tunnelMgr.IsAlive() {
+			if a.tunnelMgr.IsAlive() {
+				failCount = 0
+				continue
+			}
+			failCount++
+			if failCount >= disconnectConfirm {
 				return true
 			}
+			fmt.Printf("[isoguard] Health check failed (%d/%d), rechecking...\n",
+				failCount, disconnectConfirm)
 		}
 	}
 }
