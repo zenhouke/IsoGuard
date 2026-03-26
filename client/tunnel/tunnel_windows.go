@@ -7,7 +7,9 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+	"unsafe"
 
+	"golang.org/x/sys/windows"
 	"golang.zx2c4.com/wireguard/conn"
 	"golang.zx2c4.com/wireguard/device"
 	"golang.zx2c4.com/wireguard/tun"
@@ -20,7 +22,52 @@ type windowsManager struct {
 }
 
 func New() (Manager, error) {
+	if err := checkAdminPrivilege(); err != nil {
+		return nil, err
+	}
 	return &windowsManager{}, nil
+}
+
+func checkAdminPrivilege() error {
+	var sid *windows.SID
+	err := windows.AllocateAndInitializeSid(
+		&windows.SECURITY_NT_AUTHORITY,
+		2,
+		windows.SECURITY_BUILTIN_DOMAIN_RID,
+		windows.DOMAIN_ALIAS_RID_ADMINS,
+		0, 0, 0, 0, 0, 0,
+		&sid)
+	if err != nil {
+		return nil
+	}
+	defer windows.FreeSid(sid)
+
+	token := windows.GetCurrentProcessToken()
+	member, err := checkTokenMembership(token, sid)
+	if err != nil {
+		return nil
+	}
+	if !member {
+		return fmt.Errorf("administrator privileges required\n" +
+			"  Right-click the executable and select 'Run as administrator',\n" +
+			"  or run from an elevated Command Prompt / PowerShell.")
+	}
+	return nil
+}
+
+func checkTokenMembership(token windows.Token, sid *windows.SID) (bool, error) {
+	var isMember int32
+	modadvapi32 := windows.NewLazySystemDLL("advapi32.dll")
+	procCheckTokenMembership := modadvapi32.NewProc("CheckTokenMembership")
+	r1, _, err := procCheckTokenMembership.Call(
+		uintptr(token),
+		uintptr(unsafe.Pointer(sid)),
+		uintptr(unsafe.Pointer(&isMember)),
+	)
+	if r1 == 0 {
+		return false, err
+	}
+	return isMember != 0, nil
 }
 
 func (m *windowsManager) Setup(cfg *Config) error {

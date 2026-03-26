@@ -137,7 +137,7 @@ func (o *Orchestrator) Serve() error {
 		Handler: mux,
 		TLSConfig: &tls.Config{
 			Certificates: []tls.Certificate{tlsCert},
-			MinVersion:   tls.VersionTLS13,
+			MinVersion:   tls.VersionTLS12,
 		},
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
