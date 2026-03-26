@@ -71,12 +71,26 @@ build-client-darwin-arm:
 		-o $(BUILD_DIR)/isoguard-client-darwin-arm64 ./cmd/client
 	@echo "Done: $(BUILD_DIR)/isoguard-client-darwin-arm64"
 
-build-client-windows:
+build-client-windows: fetch-wintun
 	@echo "Building IsoGuard client: windows/amd64..."
 	@mkdir -p $(BUILD_DIR)
 	@GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" \
 		-o $(BUILD_DIR)/isoguard-client-windows-amd64.exe ./cmd/client
 	@echo "Done: $(BUILD_DIR)/isoguard-client-windows-amd64.exe"
+	@echo "NOTE: ship wintun.dll alongside the .exe (auto-downloaded on first run if missing)"
+
+WINTUN_VERSION = 0.14.1
+WINTUN_URL = https://www.wintun.net/builds/wintun-$(WINTUN_VERSION).zip
+
+fetch-wintun:
+	@if [ ! -f $(BUILD_DIR)/wintun.dll ]; then \
+		echo "Downloading wintun.dll v$(WINTUN_VERSION)..."; \
+		mkdir -p $(BUILD_DIR); \
+		curl -sL -o /tmp/wintun.zip $(WINTUN_URL); \
+		unzip -o -j /tmp/wintun.zip "wintun/bin/amd64/wintun.dll" -d $(BUILD_DIR); \
+		rm -f /tmp/wintun.zip; \
+		echo "wintun.dll ready in $(BUILD_DIR)/"; \
+	fi
 
 build-all-clients: build-client-linux build-client-darwin build-client-darwin-arm build-client-windows
 	@echo "All client binaries built in $(BUILD_DIR)/"

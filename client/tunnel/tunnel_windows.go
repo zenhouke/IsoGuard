@@ -26,9 +26,13 @@ func New() (Manager, error) {
 func (m *windowsManager) Setup(cfg *Config) error {
 	m.ifaceName = cfg.InterfaceName
 
+	if err := ensureWintun(); err != nil {
+		return fmt.Errorf("prepare wintun driver: %w", err)
+	}
+
 	tunDev, err := tun.CreateTUN(cfg.InterfaceName, cfg.MTU)
 	if err != nil {
-		return fmt.Errorf("create WinTun device %q: %w\n(ensure wintun.dll is in the same directory)", cfg.InterfaceName, err)
+		return fmt.Errorf("create WinTun device %q: %w", cfg.InterfaceName, err)
 	}
 
 	wgLogger := device.NewLogger(device.LogLevelError, "[wg] ")
